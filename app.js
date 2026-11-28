@@ -3,26 +3,108 @@
   const STORAGE_KEY = "cet4_xiexiu_2025_progress_v1";
 
   const state = {
-    view: "method",
+    view: "practice",
     yearFilter: "all",
-    roadmapOpen: true,
+    roadmapOpen: false,
     passageId: DATA.passages[0].id,
     specialView: false,
     qIndex: 0,
-    mode: "guided", // "guided" | "blind"
-    knifeOn: true,
+    mode: "sim", // "sim" | "blind" | "guided"
+    maskUnknown: true,
+    locateChallenge: false,
+    foundParaForQ: {}, // `${passageId}_${num}` -> boolean
+    locateFeedback: null, // { type: "ok" | "hint", text: string }
+    knifeOn: false,
     showTrans: false,
     openStep: 1, // 1 | 2 | 3
+    simRevealLocate: false,
+    simRevealHow: false,
+    simPlaying: false,
     revealAllOptions: false,
     blindSubmitted: {}, // passageId -> boolean
+    vocabUnlocked: {}, // passageId -> boolean
+    peekedWords: {}, // lowercase word -> boolean
     answers: loadAnswers(), // `${passageId}_${num}` -> { choice, correct }
     warmupPicked: {}, // id -> key
+    vocabMode: "quiz", // "quiz" | "cards"
     vocabCat: "all",
-    maskZh: false,
+    vocabQuizIdx: 0,
+    vocabQuizSeed: 0,
+    vocabQuizPicked: null,
+    vocabStreak: 0,
+    vocabTotalDone: 0,
+    vocabTotalOk: 0,
+    maskZh: true,
     timerSec: 0,
     timerRunning: false,
     timerHandle: null,
   };
+
+  // 初中核心基础词 + 常见逻辑信号词白名单（用于“低词汇量真人视角”生词打码）
+  const BASIC_WORDS = new Set((
+    "a an the is am are was were be been being do does did have has had will would can could may might must should shall need ought " +
+    "i you he she it we they me him her us them my your his its our their mine yours hers ours theirs myself yourself himself herself itself ourselves themselves " +
+    "this that these those who whom whose which what where when why how there here " +
+    "in on at to for of with from by about above across after against along among around as before behind below beside between beyond by down during except for from in inside into like near of off on onto out outside over past since through throughout till to toward under until up upon with within without " +
+    "and or but if because while though although unless until since than so yet nor not no never only also too very more most less least few little many much some any all both each every other another such same different own " +
+    "able absent active afraid age ago agree air alive all alone along already always angry animal another answer any anyone anything appear apple area arm around arrive art article ask asleep attention aunt autumn available avoid away " +
+    "baby back bad bag ball banana band bank base basic basket bath beach bear beat beautiful because become bed bedroom bee beef beer before begin behind believe bell below beside best better between beyond bicycle big bike bill bird birth birthday bit bite black blame blank blind block blood blow blue board boat body boil bone book boring born borrow both bottle bottom bowl box boy brain branch brave bread break breakfast breath bridge bright bring brother brown brush build building burn bus business busy but butter buy by " +
+    "cake call calm camera camp can cancel candle candy cap capital captain car card care careful careless carry case cat catch cause ceiling celebrate center century certain certainly chain chair chalk chance change cheap check cheer cheese chemistry chess chest chicken chief child children choice choose christmas church cinema circle city class classmate classroom clean clear clearly clever climb clock close closed clothes cloud cloudy club coach coal coast coat coffee coin cold collect college color come comfortable common communicate community company compare compete complete computer condition connect consider continue control conversation cook cool copy corner correct cost cotton cough could count country couple course court cousin cover cow crazy create cross crowd cry culture cup cut cute " +
+    "dad daily dance danger dangerous dark date daughter day dead deaf deal dear death decide decision deep degree delicious depend describe desert design desk develop dialogue diary dictionary die difference different difficult dig dinner direct direction dirty discover discuss discussion dish divide do doctor dog dollar door double doubt down downstairs draw dream dress drink drive driver drop dry duck dump during dust duty " +
+    "each ear early earth east easy eat edge education effect effort egg eight eighteen eighth eighty either elder electric elephant eleven else email empty encourage end enemy energy engineer england english enjoy enough enter environment equal equally error escape especially europe european even evening event ever every everybody everyday everyone everything everywhere exact exactly exam example excellent except excite excited exciting excuse exercise expect expensive experience experiment explain express eye " +
+    "face fact factory fail fair fall false family famous fan fantastic far farm farmer fashion fast fat father favorite fear feed feel feeling festival fever few field fifteen fifth fifty fight fill film final finally find fine finger finish fire first fish fit five fix flag flat flight floor flower flu fly follow food foot football for force foreign forest forget fork form formal former forty forward four fourteen fourth fox free freedom freeze fresh friday friend friendly friendship from front fruit full fun funny furniture further future " +
+    "game garden gate general generally gentleman geography german get gift giraffe girl give glad glass glove go goal goat god gold golden good goodbye goose government grade grammar grand grandfather grandmother grandparent grape grass great green greet ground group grow guard guess guest guide guitar gun " +
+    "habit hair half hall ham hamburger hand handsome hang happen happily happy hard hardly hat hate have he head headache health healthy hear heart heat heavy height hello help helpful hen her here hero hers herself hi hide high hill him himself his history hit hobby hold hole holiday home hometown homework honest honey hope horse hospital hot hotel hour house housework how however huge human humorous hundred hungry hunt hurry hurt husband " +
+    "i ice idea if ill illness imagine important impossible improve in inch include increase indeed independent india indian industry influence information inside insist instead instruction instrument interest interested interesting international internet interview into introduce introduction invent invention invite iron island it its itself " +
+    "jacket jam january japan japanese jeans job join joke journey joy judge juice july jump june just " +
+    "keep key keyboard kick kid kill kilo kilogram kilometer kind king kiss kitchen kite knee knife knock know knowledge " +
+    "lab labor lack lady lake lamb lamp land language large last late later latest laugh law lawyer lay lazy lead leader leaf learn least leave left leg lemon lend length less lesson let letter level library license lie life lift light like likely line lion lip list listen little live lively living local lock lonely long look lose loss lot loud love lovely low luck lucky lunch " +
+    "machine mad madam magazine magic mail main mainly make man manage manager many map march mark market marry master match material math matter may maybe me meal mean meaning means meanwhile measure meat medical medicine medium meet meeting member memory mend mention menu mess message metal meter method middle might mile milk million mind mine mineral minute mirror miss missing mistake mix mobile model modern mom moment monday money monitor monkey month moon more morning most mother mountain mouse mouth move movement movie much mud mum murder museum music musical musician must my myself " +
+    "name narrow nation national natural nature near nearly necessary neck need neighbor neighborhood neither nervous net never new news newspaper next nice night nine nineteen ninety ninth no nobody nod noise noisy none noodle noon nor normal north nose not note nothing notice novel november now number nurse nut " +
+    "object ocean october of off offer office officer official often oil ok old on once one only open operate operation opinion opposite or orange order ordinary organic organization organize other otherwise our ours ourselves out outdoor outside oven over overcome own owner " +
+    "pack package page pain painful paint pair palace pale pan panda paper pardon parent park part particular partly partner party pass passage passenger passport past path patient pattern pause pay peace peaceful pear pen pencil people pepper per percent perfect perform perhaps period person personal pet phone photo photograph physics piano pick picnic picture pie piece pig pile pilot pin pink pioneer pity place plain plan plane planet plant plastic plate play player playground pleasant please pleased pleasure plenty pocket poem poet point police policeman policy polite pollute pollution pool poor pop popular population pork position positive possible post postcard pot potato pound pour powder power powerful practice praise prefer prepare present president press pressure pretty prevent price pride primary print prison private prize probably problem produce product production profession professor program progress project promise pronounce proper protect proud prove provide public pull punish pupil purple purpose push put puzzle " +
+    "quarter queen question quick quickly quiet quietly quite " +
+    "rabbit race radio railway rain rainy raise rapid rapidly rare rarely rat rather reach react read ready real realize really reason reasonable receive recent recently recognize recommend record recover red reduce refer refuse regard regret regular relation relationship relative relax release remain remember remind remove repair repeat replace reply report require research respect rest restaurant result return review rice rich ride right ring rise risk river road roast robot rock role roll roof room root rope rose round row rubber rubbish rude rule ruler run rush russia russian " +
+    "sad safe safety sail salad sale salt same sand sandwich satisfy saturday save say saying scarf school science scientific scientist scissors score screen sea search season seat second secret secretary section see seed seem seldom select self sell send senior sense sentence separate september serious seriously serve service set seven seventeen seventh seventy several shake shall shame shape share shark sharp she sheep sheet shelf shell shine ship shirt shock shoe shoot shop shopping short shorts should shoulder shout show shower shut shy sick side sight sign silence silent silk silly silver similar simple simply since sing single sink sir sister sit situation six sixteen sixth sixty size skate skill skin skirt sky sleep sleepy slice slide slight slightly slow slowly small smart smell smile smoke smooth snake snow snowy so soap social society sock soft soil soldier solid solve some somebody somehow someone something sometimes somewhere son song soon sorry sort sound soup sour south space spare speak speaker special speech speed spell spend spirit spoon sport spread spring square stage stairs stamp stand standard star start state station stay steal steam steel step stick still stomach stone stop store storm story strange stranger strawberry stream street strength stress strict strike strong structure student study stupid style subject succeed success successful such sudden suddenly suffer sugar suggest suggestion suit summer sun sunday sunny supermarket supper supply support suppose sure surely surface surprise surprised surprising survive sweet swim swimming symbol system " +
+    "table tail tailor take tale talk tall tank tap tape target task taste tax taxi tea teach teacher team tear technology telephone television tell temperature ten tennis tent term terrible test text than thank thanks that the theater their theirs them themselves then theory there therefore these they thick thin thing think third thirsty thirteen thirty this those though thought thousand thread three throat through throw thursday thus ticket tidy tie tiger till time tiny tip tired title to today toe together toilet tomato tomorrow ton tongue tonight too tool tooth top topic total totally touch tour tourist toward towel tower town toy trace track trade tradition traditional traffic train training translate travel treasure treat treatment tree trend trial trick trip trouble trousers truck true truly trust truth try tuesday turn tv twelve twentieth twenty twice twin two type typical " +
+    "ugly umbrella unable uncle under underground understand unit universe university unless until up upon upper upset upstairs us use used useful usual usually " +
+    "vacation valley valuable value variety various vegetable vehicle very victory video view village violin visit visitor voice volleyball volume vote " +
+    "wait waiter wake walk wall wallet want war warm warn wash waste watch water watermelon wave way we weak wealth wear weather wedding wednesday week weekend weigh weight welcome well west western wet whale what whatever wheat wheel when whenever where wherever whether which while whisper white who whoever whole whom whose why wide widely wife wild will willing win wind window windy wine wing winner winter wipe wire wise wish with within without wolf woman women wonder wonderful wood wooden wool word work worker world worry worse worst worth would wound write writer wrong " +
+    "yard year yellow yes yesterday yet you young your yours yourself yourselves zero zoo"
+  ).split(/\s+/));
+
+  function isBasicWord(raw, stemWordSet) {
+    const w = raw.toLowerCase().replace(/^'+|'+$/g, "");
+    if (!w || w.length <= 3) return true;
+    if (stemWordSet && stemWordSet.has(w)) return true;
+    if (BASIC_WORDS.has(w)) return true;
+    if (/^\d+$/.test(w)) return true;
+    // 常见规则词尾还原
+    const stems = [
+      w.replace(/ies$/, "y"),
+      w.replace(/ied$/, "y"),
+      w.replace(/es$/, ""),
+      w.replace(/s$/, ""),
+      w.replace(/ed$/, ""),
+      w.replace(/ed$/, "e"),
+      w.replace(/ing$/, ""),
+      w.replace(/ing$/, "e"),
+      w.replace(/er$/, ""),
+      w.replace(/est$/, ""),
+      w.replace(/ly$/, ""),
+    ];
+    return stems.some((s) => s.length >= 2 && (BASIC_WORDS.has(s) || (stemWordSet && stemWordSet.has(s))));
+  }
+
+  function getStemWordSet(stem) {
+    const set = new Set();
+    if (!stem) return set;
+    const words = String(stem).toLowerCase().match(/[a-z]+/g) || [];
+    for (const w of words) {
+      if (w.length > 3) set.add(w);
+    }
+    return set;
+  }
 
   function loadAnswers() {
     try {
@@ -48,9 +130,19 @@
       .replace(/"/g, "&quot;");
   }
 
+  function escWithMask(text, maskUnknown, stemWordSet) {
+    if (!maskUnknown) return escHtml(text);
+    return String(text).replace(/[A-Za-z]+(?:'[A-Za-z]+)?/g, (word) => {
+      if (isBasicWord(word, stemWordSet)) return escHtml(word);
+      const low = word.toLowerCase();
+      const peeked = state.peekedWords[low] ? " peeked" : "";
+      return `<span class="unk-word${peeked}" data-word="${escHtml(low)}" title="超纲/生词（点击偷看原词）">${escHtml(word)}</span>`;
+    });
+  }
+
   // Highlight non-overlapping segments cleanly inside paragraph text
-  function renderMarkedText(text, marks, activeLocatePhrase, isBlind) {
-    if (isBlind) return escHtml(text);
+  function renderMarkedText(text, marks, activeLocatePhrase, showMarks, maskUnknown, stemWordSet) {
+    if (!showMarks) return escWithMask(text, maskUnknown, stemWordSet);
 
     const ranges = [];
     const clsMap = {
@@ -82,26 +174,26 @@
     let cursor = 0;
     for (const r of ranges) {
       if (r.start > cursor) {
-        out += wrapLocate(text.slice(cursor, r.start), activeLocatePhrase);
+        out += wrapLocate(text.slice(cursor, r.start), activeLocatePhrase, maskUnknown, stemWordSet);
       }
       const slice = text.slice(r.start, r.end);
-      out += `<span class="${r.cls}">${wrapLocate(slice, activeLocatePhrase)}</span>`;
+      out += `<span class="${r.cls}">${wrapLocate(slice, activeLocatePhrase, maskUnknown, stemWordSet)}</span>`;
       cursor = r.end;
     }
     if (cursor < text.length) {
-      out += wrapLocate(text.slice(cursor), activeLocatePhrase);
+      out += wrapLocate(text.slice(cursor), activeLocatePhrase, maskUnknown, stemWordSet);
     }
     return out;
   }
 
-  function wrapLocate(chunk, locatePhrase) {
-    if (!locatePhrase) return escHtml(chunk);
+  function wrapLocate(chunk, locatePhrase, maskUnknown, stemWordSet) {
+    if (!locatePhrase) return escWithMask(chunk, maskUnknown, stemWordSet);
     const idx = chunk.indexOf(locatePhrase);
-    if (idx === -1) return escHtml(chunk);
+    if (idx === -1) return escWithMask(chunk, maskUnknown, stemWordSet);
     return (
-      escHtml(chunk.slice(0, idx)) +
-      `<span class="hl-active-loc">${escHtml(locatePhrase)}</span>` +
-      escHtml(chunk.slice(idx + locatePhrase.length))
+      escWithMask(chunk.slice(0, idx), maskUnknown, stemWordSet) +
+      `<span class="hl-active-loc">${escWithMask(locatePhrase, maskUnknown, stemWordSet)}</span>` +
+      escWithMask(chunk.slice(idx + locatePhrase.length), maskUnknown, stemWordSet)
     );
   }
 
@@ -290,6 +382,14 @@
     });
   }
 
+  function scrollToQuestionPara(q) {
+    if (!q || !q.locatePara) return;
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`para-${q.locatePara}`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
+
   function renderPractice() {
     renderRoadmap();
     renderPassageSelector();
@@ -315,14 +415,26 @@
 
     const p = getCurrentPassage();
     const q = p.questions[state.qIndex] || p.questions[0];
+    const rec = state.answers[`${p.id}_${q.num}`];
+    const isSim = state.mode === "sim";
     const isBlind = state.mode === "blind";
+    const isGuided = state.mode === "guided";
     const isBlindSubmitted = Boolean(state.blindSubmitted[p.id]);
     const hideHints = isBlind && !isBlindSubmitted;
+    const allAnswered = p.questions.every((item) => Boolean(state.answers[`${p.id}_${item.num}`]));
 
-    // Mode buttons & knife checkbox
-    document.querySelectorAll(".mode-btn").forEach((b) => {
+    // Mode buttons & toggles
+    document.querySelectorAll(".mode-btn[data-mode]").forEach((b) => {
       b.classList.toggle("active", b.dataset.mode === state.mode);
     });
+    const unkEl = document.getElementById("unkMaskToggle");
+    if (unkEl) unkEl.checked = state.maskUnknown;
+    document.getElementById("unkMaskToggleWrap")?.classList.toggle("hidden", isBlind);
+
+    const locChEl = document.getElementById("locateChallengeToggle");
+    if (locChEl) locChEl.checked = state.locateChallenge;
+    document.getElementById("locateChallengeWrap")?.classList.toggle("hidden", !isSim);
+
     const knifeEl = document.getElementById("knifeToggle");
     knifeEl.checked = state.knifeOn;
     document.getElementById("knifeToggleWrap").classList.toggle("hidden", isBlind);
@@ -334,54 +446,134 @@
 
     const banner = document.getElementById("passageStrategyBanner");
     banner.textContent = p.strategyBanner;
-    banner.classList.toggle("hidden", hideHints);
+    // 真人模拟模式不做完不提前剧透整篇套路，免得影响独立做题
+    banner.classList.toggle("hidden", hideHints || (isSim && !allAnswered));
 
     // Passage Body
     const bodyEl = document.getElementById("passageBody");
+    const qKey = `${p.id}_${q.num}`;
+    const paraLocated = !isSim || !state.locateChallenge || Boolean(rec) || Boolean(state.foundParaForQ[qKey]) || state.simRevealLocate;
+    const showMarks = isGuided || (isBlind && isBlindSubmitted) || (isSim && (Boolean(rec) || state.simRevealLocate || state.simRevealHow || state.knifeOn));
+    const useUnknownMask = !isBlind && state.maskUnknown;
+    const stemWordSet = getStemWordSet(q.stem);
     bodyEl.className = "passage-body" + (hideHints ? " blind-mode" : state.knifeOn ? " knife-on" : "");
 
-    const activeParaId = hideHints ? null : q.locatePara;
-    const activeLocPhrase = hideHints ? null : q.locatePhrase;
+    const activeParaId = hideHints || !paraLocated ? null : q.locatePara;
+    const showLocateHighlight = isGuided || (isBlind && isBlindSubmitted) || (isSim && (Boolean(rec) || state.simRevealLocate));
+    const activeLocPhrase = showLocateHighlight ? q.locatePhrase : null;
 
-    bodyEl.innerHTML = p.paragraphs
-      .map((para, idx) => {
-        const focused = para.id === activeParaId;
-        const htmlText = renderMarkedText(
-          para.text,
-          para.marks,
-          focused ? activeLocPhrase : null,
-          hideHints
-        );
-        return `
-          <div class="para-block ${focused ? "para-focused" : ""}" id="para-${para.id}">
-            <span class="para-num">P${idx + 1}</span><span>${htmlText}</span>
-            ${state.showTrans ? `<div class="para-trans">${escHtml(para.zh)}</div>` : ""}
-          </div>
-        `;
-      })
-      .join("");
+    const locateFeedbackHtml =
+      isSim && state.locateChallenge && state.locateFeedback
+        ? `<div class="para-locate-feedback ${state.locateFeedback.type}">${escHtml(state.locateFeedback.text)}</div>`
+        : "";
 
-    // Passage Vocab
+    bodyEl.innerHTML =
+      locateFeedbackHtml +
+      p.paragraphs
+        .map((para, idx) => {
+          const focused = para.id === activeParaId;
+          const dimmed = isSim && activeParaId && !focused;
+          const clickable = isSim && state.locateChallenge && !paraLocated;
+          const htmlText = renderMarkedText(
+            para.text,
+            para.marks,
+            focused ? activeLocPhrase : null,
+            showMarks,
+            useUnknownMask,
+            stemWordSet
+          );
+          const focusBadge =
+            focused && !hideHints
+              ? `<span class="para-focus-badge">📍 第 ${q.num} 题对应段落</span>`
+              : "";
+          return `
+            <div class="para-block ${focused ? "para-focused" : ""} ${dimmed ? "para-dimmed" : ""} ${clickable ? "para-clickable" : ""}" id="para-${para.id}" data-paraid="${para.id}" data-paraidx="${idx}">
+              <span class="para-num">P${idx + 1}</span>${focusBadge}<span>${htmlText}</span>
+              ${state.showTrans ? `<div class="para-trans">${escHtml(para.zh)}</div>` : ""}
+            </div>
+          `;
+        })
+        .join("");
+
+    // 自己找段落模式：点击段落判定是否为当前题对应段落
+    if (isSim && state.locateChallenge && !paraLocated) {
+      const targetIdx = p.paragraphs.findIndex((x) => x.id === q.locatePara);
+      bodyEl.querySelectorAll(".para-block").forEach((block) => {
+        block.addEventListener("click", (e) => {
+          if (e.target.closest(".unk-word")) return;
+          const clickedId = block.dataset.paraid;
+          const clickedIdx = Number(block.dataset.paraidx);
+          if (clickedId === q.locatePara) {
+            state.foundParaForQ[qKey] = true;
+            state.locateFeedback = {
+              type: "ok",
+              text: `🎯 定位成功！第 ${q.num} 题就在 P${clickedIdx + 1} 段，现在用你认识的初中词做这题吧！`,
+            };
+          } else if (clickedIdx < targetIdx) {
+            state.locateFeedback = {
+              type: "hint",
+              text: `还没到哦：P${clickedIdx + 1} 里没有同时对上题干关键词，按题文同序再往后找找！`,
+            };
+          } else {
+            state.locateFeedback = {
+              type: "hint",
+              text: `找过头啦：P${clickedIdx + 1} 太靠后了，往前几段扫一下题干关键词！`,
+            };
+          }
+          renderPractice();
+        });
+      });
+    }
+
+    // 点击生词偷看原词
+    bodyEl.querySelectorAll(".unk-word").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const w = el.dataset.word;
+        state.peekedWords[w] = !state.peekedWords[w];
+        el.classList.toggle("peeked", state.peekedWords[w]);
+      });
+    });
+
+    // Passage Vocab：仅在全部解析模式、本篇全部做完、或手动解锁后显示，避免一上来把词汇直接发出来
     const vBox = document.getElementById("passageVocabBox");
-    vBox.classList.toggle("hidden", hideHints);
-    vBox.innerHTML = `
-      <h4>📌 本篇选项必记高频替换 & 信号词</h4>
-      <div class="pv-list">
-        ${p.vocab
-          .map((v) => `<div class="pv-item"><strong>${escHtml(v.en)}</strong><br/>${escHtml(v.zh)}</div>`)
-          .join("")}
-      </div>
-    `;
+    const canShowVocab = isGuided || allAnswered || (isBlind && isBlindSubmitted) || Boolean(state.vocabUnlocked[p.id]);
+    if (hideHints) {
+      vBox.classList.add("hidden");
+    } else if (!canShowVocab) {
+      vBox.classList.remove("hidden");
+      const doneCnt = p.questions.filter((item) => state.answers[`${p.id}_${item.num}`]).length;
+      vBox.innerHTML = `
+        <div class="vocab-locked-hint">
+          <span>🔒 本篇核心词汇与替换词表已隐藏（当前进度 ${doneCnt}/${p.questions.length} 题，做完本篇自动解锁复盘，避免剧透）</span>
+          <button type="button" class="btn-ghost btn-sm" id="unlockVocabBtn">提前查看词汇</button>
+        </div>
+      `;
+      document.getElementById("unlockVocabBtn")?.addEventListener("click", () => {
+        state.vocabUnlocked[p.id] = true;
+        renderPractice();
+      });
+    } else {
+      vBox.classList.remove("hidden");
+      vBox.innerHTML = `
+        <h4>📌 本篇复盘：选项必记高频替换 & 信号词</h4>
+        <div class="pv-list">
+          ${p.vocab
+            .map((v) => `<div class="pv-item"><strong>${escHtml(v.en)}</strong><br/>${escHtml(v.zh)}</div>`)
+            .join("")}
+        </div>
+      `;
+    }
 
     // Question Nav Pills
     const qNav = document.getElementById("qNav");
     qNav.innerHTML = p.questions
       .map((item, idx) => {
-        const rec = state.answers[`${p.id}_${item.num}`];
+        const qRec = state.answers[`${p.id}_${item.num}`];
         let cls = "q-pill";
         if (idx === state.qIndex) cls += " active";
-        if (rec && (!isBlind || isBlindSubmitted)) {
-          cls += rec.correct ? " done-ok" : " done-err";
+        if (qRec && (!isBlind || isBlindSubmitted)) {
+          cls += qRec.correct ? " done-ok" : " done-err";
         }
         return `<button type="button" class="${cls}" data-qi="${idx}">第 ${item.num} 题</button>`;
       })
@@ -391,19 +583,21 @@
       btn.addEventListener("click", () => {
         state.qIndex = Number(btn.dataset.qi);
         state.openStep = 1;
+        state.simRevealLocate = false;
+        state.simRevealHow = false;
         state.revealAllOptions = false;
         renderPractice();
+        if (state.mode === "sim") scrollToQuestionPara(getCurrentPassage().questions[state.qIndex]);
       });
     });
 
     // Question Card
     const qCard = document.getElementById("qCard");
-    const rec = state.answers[`${p.id}_${q.num}`];
     const showVerdicts = !hideHints && (Boolean(rec) || state.revealAllOptions);
 
-    const scaffoldHtml = hideHints
-      ? ""
-      : `
+    let scaffoldHtml = "";
+    if (isGuided) {
+      scaffoldHtml = `
         <div class="scaffold-steps">
           <div class="sc-step">
             <button type="button" class="sc-head" data-step="1">
@@ -432,6 +626,23 @@
           </div>
         </div>
       `;
+    } else if (isSim) {
+      const showLoc = Boolean(rec) || state.simRevealLocate;
+      const showHow = Boolean(rec) || state.simRevealHow;
+      scaffoldHtml = `
+        <div class="sim-demo-bar">
+          <button type="button" class="sim-play-btn" id="simPlayBtn">▶ 播放真人做题思路</button>
+          <button type="button" class="sim-hint-btn ${state.simRevealLocate ? "active" : ""}" id="simLocBtn">
+            📍 ${showLoc ? "已定位关键句" : "1. 怎么扫出这句？"}
+          </button>
+          <button type="button" class="sim-hint-btn ${state.simRevealHow ? "active" : ""}" id="simHowBtn">
+            ✂️ ${showHow ? "已亮出初中核心词" : "2. 生词太多怎么硬解？"}
+          </button>
+        </div>
+        ${showLoc ? `<div class="sim-hint-box"><strong>① 真人定位：</strong>${q.steps.step1} ${q.steps.step2}</div>` : ""}
+        ${showHow ? `<div class="sim-hint-box"><strong>② 低词汇量只看初中词：</strong>${q.steps.step3}</div>` : ""}
+      `;
+    }
 
     const optsHtml = ["A", "B", "C", "D"]
       .map((letter) => {
@@ -482,33 +693,38 @@
         blindFooterHtml = `
           <div class="blind-summary">
             本篇盲刷得分：<strong>${okCount} / 5</strong>（约 ${(okCount * 14.2).toFixed(1)} 分）。
-            UP主复盘法：卡壳的题马上切回「老师带练」看手术刀！
             <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn-primary btn-sm" id="goGuidedReviewBtn">切回老师带练复盘 →</button>
-              <button type="button" class="btn-ghost btn-sm" id="resetPassageBtn">清空再刷一遍（空白刻意练习）</button>
+              <button type="button" class="btn-primary btn-sm" id="goGuidedReviewBtn">切回全部解析复盘 →</button>
+              <button type="button" class="btn-ghost btn-sm" id="resetPassageBtn">清空再刷一遍</button>
             </div>
           </div>
         `;
       }
     }
 
+    const qTagLabel = hideHints
+      ? `第 ${q.num} 题（盲刷中）`
+      : isSim && !rec
+      ? `第 ${q.num} 题 · 对应左侧 ${q.locatePara.toUpperCase()} 段（先自己做）`
+      : escHtml(q.typeTag);
+
     qCard.innerHTML = `
       <div class="q-meta-row">
-        <span class="q-type-tag">${hideHints ? `第 ${q.num} 题（盲刷中）` : escHtml(q.typeTag)}</span>
+        <span class="q-type-tag">${qTagLabel}</span>
         <span style="font-size:12px; color:var(--ink-3);">第 ${state.qIndex + 1} / ${p.questions.length} 题</span>
       </div>
       <h3 class="q-stem">${q.num}. ${escHtml(q.stem)}</h3>
-      ${hideHints ? "" : `<p class="stem-cn">${escHtml(q.stemCn)}</p>`}
+      ${hideHints || (isSim && !rec) ? "" : `<p class="stem-cn">${escHtml(q.stemCn)}</p>`}
       ${scaffoldHtml}
       <div class="options-list">${optsHtml}</div>
       <div class="q-footer">
         <div style="display:flex; gap:8px;">
           <button type="button" class="btn-ghost btn-sm" id="prevQBtn" ${state.qIndex === 0 ? "disabled" : ""}>← 上一题</button>
-          <button type="button" class="btn-ghost btn-sm" id="nextQBtn" ${state.qIndex === p.questions.length - 1 ? "disabled" : ""}>下一题 →</button>
+          <button type="button" class="btn-ghost btn-sm" id="nextQBtn" ${state.qIndex === p.questions.length - 1 ? "disabled" : ""}>下一题（跳下一段） →</button>
         </div>
         ${
           !hideHints && !showVerdicts
-            ? `<button type="button" class="btn-tiny" id="revealVerdictBtn">直接看4个选项排错</button>`
+            ? `<button type="button" class="btn-tiny" id="revealVerdictBtn">直接看答案与排错</button>`
             : ""
         }
       </div>
@@ -516,6 +732,15 @@
     `;
 
     // Bind QCard events
+    qCard.querySelectorAll(".unk-word").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const w = el.dataset.word;
+        state.peekedWords[w] = !state.peekedWords[w];
+        el.classList.toggle("peeked", state.peekedWords[w]);
+      });
+    });
+
     qCard.querySelectorAll(".sc-head").forEach((btn) => {
       btn.addEventListener("click", () => {
         const s = Number(btn.dataset.step);
@@ -524,12 +749,40 @@
       });
     });
 
+    document.getElementById("simPlayBtn")?.addEventListener("click", () => {
+      state.foundParaForQ[qKey] = true;
+      state.locateFeedback = null;
+      state.simRevealLocate = true;
+      state.simRevealHow = false;
+      renderPractice();
+      scrollToQuestionPara(q);
+      setTimeout(() => {
+        if (state.mode !== "sim") return;
+        state.simRevealHow = true;
+        state.knifeOn = true;
+        renderPractice();
+      }, 900);
+    });
+
+    document.getElementById("simLocBtn")?.addEventListener("click", () => {
+      state.simRevealLocate = !state.simRevealLocate;
+      if (state.simRevealLocate) {
+        state.foundParaForQ[qKey] = true;
+        state.locateFeedback = null;
+      }
+      renderPractice();
+      if (state.simRevealLocate) scrollToQuestionPara(q);
+    });
+
+    document.getElementById("simHowBtn")?.addEventListener("click", () => {
+      state.simRevealHow = !state.simRevealHow;
+      if (state.simRevealHow) state.knifeOn = true;
+      renderPractice();
+    });
+
     const jumpBtn = document.getElementById("jumpLocateBtn");
     if (jumpBtn) {
-      jumpBtn.addEventListener("click", () => {
-        const targetEl = document.getElementById(`para-${q.locatePara}`);
-        if (targetEl) targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
-      });
+      jumpBtn.addEventListener("click", () => scrollToQuestionPara(q));
     }
 
     qCard.querySelectorAll(".opt-card").forEach((card) => {
@@ -549,8 +802,12 @@
       if (state.qIndex > 0) {
         state.qIndex--;
         state.openStep = 1;
+        state.simRevealLocate = false;
+        state.simRevealHow = false;
+        state.locateFeedback = null;
         state.revealAllOptions = false;
         renderPractice();
+        if (state.mode === "sim" && !state.locateChallenge) scrollToQuestionPara(getCurrentPassage().questions[state.qIndex]);
       }
     });
 
@@ -558,8 +815,12 @@
       if (state.qIndex < p.questions.length - 1) {
         state.qIndex++;
         state.openStep = 1;
+        state.simRevealLocate = false;
+        state.simRevealHow = false;
+        state.locateFeedback = null;
         state.revealAllOptions = false;
         renderPractice();
+        if (state.mode === "sim" && !state.locateChallenge) scrollToQuestionPara(getCurrentPassage().questions[state.qIndex]);
       }
     });
 
@@ -584,6 +845,9 @@
         delete state.answers[`${p.id}_${item.num}`];
       }
       state.blindSubmitted[p.id] = false;
+      state.vocabUnlocked[p.id] = false;
+      state.simRevealLocate = false;
+      state.simRevealHow = false;
       state.qIndex = 0;
       saveAnswers();
       updateGlobalStats();
@@ -627,10 +891,17 @@
     `;
   }
 
-  // Render Vocab Bank
+  // Render Vocab Bank (Quiz Mode + Masked Flashcards)
   function renderVocab() {
     const grid = document.getElementById("vocabGrid");
-    grid.className = "vocab-grid" + (state.maskZh ? " mask-zh" : "");
+    const quizBox = document.getElementById("vocabQuizBox");
+    const maskBtn = document.getElementById("toggleMaskBtn");
+    const quizModeBtn = document.getElementById("vocabModeQuizBtn");
+    const cardsModeBtn = document.getElementById("vocabModeCardsBtn");
+
+    quizModeBtn?.classList.toggle("active", state.vocabMode === "quiz");
+    cardsModeBtn?.classList.toggle("active", state.vocabMode === "cards");
+
     const list =
       state.vocabCat === "all"
         ? DATA.vocabBank
@@ -641,6 +912,102 @@
       neg: "隐形否定与词缀",
       paraphrase: "25–26同义替换",
     };
+
+    if (state.vocabMode === "quiz") {
+      grid.classList.add("hidden");
+      maskBtn?.classList.add("hidden");
+      quizBox.classList.remove("hidden");
+
+      if (!list.length) {
+        quizBox.innerHTML = `<div class="vocab-quiz-card">当前分类暂无词条。</div>`;
+        return;
+      }
+
+      const idx = ((state.vocabQuizIdx % list.length) + list.length) % list.length;
+      const target = list[idx];
+      // 稳定抽3个干扰项
+      const pool = DATA.vocabBank.filter((item) => item.en !== target.en);
+      const distractors = [];
+      for (let i = 0; i < pool.length && distractors.length < 3; i++) {
+        const pick = pool[(idx * 7 + i * 5 + state.vocabQuizSeed) % pool.length];
+        if (!distractors.some((d) => d.en === pick.en)) distractors.push(pick);
+      }
+      const choices = [
+        { zh: target.zh, ok: true },
+        ...distractors.map((d) => ({ zh: d.zh, ok: false })),
+      ];
+      // 确定性打乱位置，选完重渲染不跳动
+      const rot = (idx + state.vocabQuizSeed) % choices.length;
+      const ordered = choices.slice(rot).concat(choices.slice(0, rot));
+      const pickedIdx = state.vocabQuizPicked;
+
+      quizBox.innerHTML = `
+        <div class="vocab-quiz-card">
+          <div class="vq-top">
+            <span>⚡ 第 ${idx + 1} / ${list.length} 题 · ${catLabel[target.cat] || ""}</span>
+            <span>连对 <strong>${state.vocabStreak}</strong> ｜ 累计 ${state.vocabTotalOk}/${state.vocabTotalDone}</span>
+          </div>
+          <div style="font-size:13px; color:var(--ink-3);">遇到这个词/信号结构，在考场里立刻反应成什么意思？</div>
+          <div class="vq-word">${escHtml(target.en)}</div>
+          <div class="vq-opts">
+            ${ordered
+              .map((ch, i) => {
+                let cls = "vq-opt";
+                if (pickedIdx !== null) {
+                  if (ch.ok) cls += " correct";
+                  else if (pickedIdx === i) cls += " wrong";
+                }
+                return `<button type="button" class="${cls}" data-vqi="${i}">${String.fromCharCode(65 + i)}. ${escHtml(ch.zh)}</button>`;
+              })
+              .join("")}
+          </div>
+          ${
+            pickedIdx !== null
+              ? `<div class="vq-tip"><strong>真题秒杀用法：</strong>${escHtml(target.tip)}</div>`
+              : ""
+          }
+          <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center;">
+            <button type="button" class="btn-ghost btn-sm" id="vqPrevBtn">← 上一词</button>
+            <button type="button" class="btn-primary btn-sm" id="vqNextBtn">下一词 →</button>
+          </div>
+        </div>
+      `;
+
+      quizBox.querySelectorAll(".vq-opt").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (state.vocabQuizPicked !== null) return;
+          const i = Number(btn.dataset.vqi);
+          state.vocabQuizPicked = i;
+          state.vocabTotalDone++;
+          if (ordered[i].ok) {
+            state.vocabTotalOk++;
+            state.vocabStreak++;
+          } else {
+            state.vocabStreak = 0;
+          }
+          renderVocab();
+        });
+      });
+
+      document.getElementById("vqPrevBtn")?.addEventListener("click", () => {
+        state.vocabQuizIdx = (idx - 1 + list.length) % list.length;
+        state.vocabQuizPicked = null;
+        renderVocab();
+      });
+
+      document.getElementById("vqNextBtn")?.addEventListener("click", () => {
+        state.vocabQuizIdx = (idx + 1) % list.length;
+        state.vocabQuizPicked = null;
+        state.vocabQuizSeed++;
+        renderVocab();
+      });
+      return;
+    }
+
+    quizBox.classList.add("hidden");
+    grid.classList.remove("hidden");
+    maskBtn?.classList.remove("hidden");
+    grid.className = "vocab-grid" + (state.maskZh ? " mask-zh" : "");
 
     grid.innerHTML = list
       .map(
@@ -704,7 +1071,11 @@
       renderWarmup();
     });
 
-    document.querySelectorAll(".mode-btn").forEach((btn) => {
+    document.getElementById("closeGuideStripBtn")?.addEventListener("click", () => {
+      document.getElementById("simGuideStrip")?.classList.add("hidden");
+    });
+
+    document.querySelectorAll(".mode-btn[data-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.mode = btn.dataset.mode;
         if (state.mode === "blind" && !state.timerRunning) {
@@ -714,6 +1085,27 @@
         }
         renderPractice();
       });
+    });
+
+    document.getElementById("unkMaskToggle")?.addEventListener("change", (e) => {
+      state.maskUnknown = e.target.checked;
+      renderPractice();
+    });
+
+    document.getElementById("locateChallengeToggle")?.addEventListener("change", (e) => {
+      state.locateChallenge = e.target.checked;
+      state.locateFeedback = null;
+      renderPractice();
+    });
+
+    document.getElementById("vocabModeQuizBtn")?.addEventListener("click", () => {
+      state.vocabMode = "quiz";
+      renderVocab();
+    });
+
+    document.getElementById("vocabModeCardsBtn")?.addEventListener("click", () => {
+      state.vocabMode = "cards";
+      renderVocab();
     });
 
     document.getElementById("knifeToggle").addEventListener("change", (e) => {
@@ -756,6 +1148,8 @@
     document.querySelectorAll(".filter-chip").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.vocabCat = btn.dataset.vcat;
+        state.vocabQuizIdx = 0;
+        state.vocabQuizPicked = null;
         document.querySelectorAll(".filter-chip").forEach((b) => b.classList.toggle("active", b === btn));
         renderVocab();
       });
@@ -769,6 +1163,7 @@
 
     updateGlobalStats();
     renderWarmup();
+    renderPractice();
   }
 
   init();
