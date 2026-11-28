@@ -1089,7 +1089,7 @@ window.CET4_DATA = {
           stemCn: "关于“社交关系是相互的”这一假设，文章说了什么？",
           answer: "C",
           locatePara: "p2",
-          locatePhrase: "Most of the time this assumption is accurate... But sometimes our social ties are more one-sided",
+          locatePhrase: "But sometimes our social ties are more one-sided",
           steps: {
             step1: "圈定位词：<code>assumption that social relationships are reciprocal</code>，定位第 2 段。",
             step2: "看 <code>Most of the time</code> + <code>But sometimes... one-sided</code>（大多数时候对，但有时是单向的）。",
