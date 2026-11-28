@@ -160,72 +160,65 @@
 
     <!-- VIEW 2: 2025-2026 PASSAGE WORKBENCH -->
     <section id="view-practice" class="view active">
-      <div class="sim-guide-strip" id="simGuideStrip">
-        <span>🧠 <strong>低词汇量真人模拟</strong>：左边是<b>完整文章</b>，右边一次做 1 题（<b>一题对应左边高亮 1 段</b>）。超纲生词已模糊打码（点词可偷看），只留初中词和逻辑词，先自己选答案，做完再解锁解析与词汇！</span>
-        <button class="btn-tiny" id="closeGuideStripBtn" type="button">知道了</button>
-      </div>
-      <!-- Learning Roadmap (Easy -> Hard) -->
-      <section class="roadmap-panel" id="roadmapPanel">
-        <div class="roadmap-head">
-          <div>
-            <h3>🗺️ 从简到难通关路线（推荐刷题顺序 ① → ⑮）</h3>
-            <p>先打通「1. 5分钟心法导学 + 6道热身题」，再按下面 3 关由浅入深开刷，点击任意卡片直达该篇</p>
+      <!-- 极简单行控制条：选篇 + 模式 + 开关 + 计时 -->
+      <div class="compact-bar">
+        <div class="cb-left">
+          <div class="year-mini" id="yearFilterBar">
+            <button class="yf-chip active" data-year="all" type="button">全部</button>
+            <button class="yf-chip" data-year="2026" type="button">26.06</button>
+            <button class="yf-chip" data-year="2025" type="button">2025</button>
           </div>
-          <button class="btn-ghost btn-sm" id="toggleRoadmapBtn" type="button">收起路线 ▴</button>
+          <div class="passage-picker">
+            <button class="btn-ghost btn-sm" id="prevPassageBtn" type="button" title="上一篇">←</button>
+            <select id="passageSelect" class="passage-select" aria-label="选择真题篇目"></select>
+            <button class="btn-ghost btn-sm" id="nextPassageBtn" type="button" title="下一篇">→</button>
+          </div>
+          <button class="btn-ghost btn-sm" id="toggleRoadmapBtn" type="button">🗺️ 通关路线 ▾</button>
         </div>
-        <div class="roadmap-stages" id="roadmapStages"></div>
-      </section>
 
-      <!-- Year Filter + Set & Passage Selector -->
-      <div class="year-filter-bar" id="yearFilterBar">
-        <span class="yf-label">真题年份：</span>
-        <button class="yf-chip active" data-year="all" type="button">全部真题</button>
-        <button class="yf-chip" data-year="2026" type="button">🆕 2026.06 真题</button>
-        <button class="yf-chip" data-year="2025" type="button">2025 真题</button>
-      </div>
-      <div class="passage-toolbar">
-        <div class="passage-selector" id="passageSelector"></div>
         <div class="mode-controls">
           <div class="mode-switch" title="切换做题模式">
-            <button class="mode-btn active" data-mode="sim" type="button">🧠 真人低词汇模拟</button>
-            <button class="mode-btn" data-mode="blind" type="button">⏱️ 考场纯盲刷</button>
-            <button class="mode-btn" data-mode="guided" type="button">🎓 全部解析展开</button>
+            <button class="mode-btn active" data-mode="sim" type="button">🧠 真人模拟</button>
+            <button class="mode-btn" data-mode="blind" type="button">⏱️ 盲刷</button>
+            <button class="mode-btn" data-mode="guided" type="button">🎓 全解析</button>
           </div>
           <label class="knife-toggle" id="unkMaskToggleWrap" title="把四级以上生词模糊打码，只留初中基础词和逻辑词，点击生词可偷看">
             <input type="checkbox" id="unkMaskToggle" checked />
             <span class="knife-slider"></span>
-            <span class="knife-label">😵 生词打码（低词汇视角）</span>
+            <span class="knife-label">😵 生词打码</span>
           </label>
           <label class="knife-toggle" id="locateChallengeWrap" title="开启后不直接标出第几段，需你在左边全文自己点出对应段落">
             <input type="checkbox" id="locateChallengeToggle" />
             <span class="knife-slider"></span>
-            <span class="knife-label">🔍 自己找段落</span>
+            <span class="knife-label">🔍 自己找段</span>
           </label>
-          <label class="knife-toggle" id="knifeToggleWrap">
+          <label class="knife-toggle" id="knifeToggleWrap" title="灰掉例子/数字/修饰废话">
             <input type="checkbox" id="knifeToggle" />
             <span class="knife-slider"></span>
-            <span class="knife-label">✂️ 砍掉废话</span>
+            <span class="knife-label">✂️ 砍废话</span>
           </label>
+          <div class="timer-box" id="timerBox">
+            <strong id="timerDisplay">00:00</strong>
+            <button class="btn-tiny" id="timerToggleBtn" type="button">计时</button>
+          </div>
         </div>
       </div>
 
-      <!-- Legend bar -->
-      <div class="legend-bar" id="legendBar">
-        <span class="legend-title">标记图例：</span>
-        <span class="lg-item lg-target">定位与对象</span>
-        <span class="lg-item lg-attitude">态度/情态/隐形否定</span>
-        <span class="lg-item lg-contrast">转折/句首while/新旧对比</span>
-        <span class="lg-item lg-match">答案核心依据</span>
-        <span class="lg-item lg-noise">例子/数字/修饰废话（开启砍废话即灰化）</span>
-        <div class="timer-box" id="timerBox">
-          <span>用时 <strong id="timerDisplay">00:00</strong></span>
-          <button class="btn-tiny" id="timerToggleBtn" type="button">开始计时</button>
+      <!-- 折叠的通关路线抽屉（点击上方按钮才展开） -->
+      <section class="roadmap-panel hidden" id="roadmapPanel">
+        <div class="roadmap-head">
+          <div>
+            <h3>🗺️ 从简到难通关路线（推荐刷题顺序 ① → ⑮）</h3>
+            <p>先刷入门篇建立信心，再攻克转折/否定和二卷硬骨头，点击卡片直达该篇</p>
+          </div>
+          <button class="btn-ghost btn-sm" id="closeRoadmapBtn" type="button">收起 ✕</button>
         </div>
-      </div>
+        <div class="roadmap-stages" id="roadmapStages"></div>
+      </section>
 
       <!-- Full Passage Split Workbench OR 25.12 Set1/2 Drill View -->
       <div class="workbench" id="workbench">
-        <!-- Left: Passage -->
+        <!-- Left: Passage (独立滚动视口) -->
         <article class="passage-pane" id="passagePane">
           <div class="passage-header">
             <div>
@@ -233,7 +226,19 @@
               <h2 id="passageTitle"></h2>
               <p class="passage-meta" id="passageMeta"></p>
             </div>
-            <button class="btn-ghost btn-sm" id="toggleAllTransBtn" type="button">显示/隐藏逐段参考大意</button>
+            <div class="passage-head-actions">
+              <button class="btn-ghost btn-sm" id="focusOnlyBtn" type="button" title="只看当前题对应段落，免去上下翻找">🎯 只看本段</button>
+              <button class="btn-ghost btn-sm" id="toggleAllTransBtn" type="button">译文</button>
+              <button class="btn-ghost btn-sm" id="toggleLegendBtn" type="button">图例</button>
+            </div>
+          </div>
+
+          <div class="legend-bar hidden" id="legendBar">
+            <span class="lg-item lg-target">定位与对象</span>
+            <span class="lg-item lg-attitude">态度/情态/隐形否定</span>
+            <span class="lg-item lg-contrast">转折/while/对比</span>
+            <span class="lg-item lg-match">答案核心依据</span>
+            <span class="lg-item lg-noise">修饰废话</span>
           </div>
 
           <div class="passage-strategy-banner" id="passageStrategyBanner"></div>
@@ -244,7 +249,7 @@
           <div class="passage-vocab-box" id="passageVocabBox"></div>
         </article>
 
-        <!-- Right: Question & 4-Step Scaffold -->
+        <!-- Right: Question & 4-Step Scaffold (独立滚动视口) -->
         <aside class="question-pane" id="questionPane">
           <div class="q-nav" id="qNav"></div>
           <div class="q-card" id="qCard"></div>

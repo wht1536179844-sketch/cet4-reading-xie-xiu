@@ -56,11 +56,11 @@ code {
 .topbar-inner {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 12px 24px;
+  padding: 8px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
@@ -151,7 +151,7 @@ code {
 .main-wrap {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 20px 24px 48px;
+  padding: 12px 20px 20px;
 }
 
 .view { display: none; }
@@ -550,19 +550,109 @@ code {
   color: var(--ink-2);
 }
 
-/* WORKBENCH SPLIT */
+/* COMPACT SINGLE-ROW BAR */
+.compact-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 7px 12px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+}
+
+.cb-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.year-mini {
+  display: inline-flex;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.year-mini .yf-chip {
+  border: none;
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 12px;
+}
+
+.passage-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.passage-select {
+  border: 1px solid var(--border-strong);
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 8px;
+  max-width: 280px;
+  cursor: pointer;
+}
+
+.passage-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.btn-ghost.active-pill {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+/* WORKBENCH SPLIT — 桌面端双栏各自独立定高滚动，不拉长整个网页 */
 .workbench {
   display: grid;
   grid-template-columns: 1.12fr 0.98fr;
-  gap: 18px;
-  align-items: start;
+  gap: 14px;
+  align-items: stretch;
+}
+
+@media (min-width: 861px) {
+  .workbench {
+    height: calc(100vh - 132px);
+    min-height: 480px;
+  }
+
+  .passage-pane,
+  .question-pane {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .question-pane {
+    position: static;
+    align-content: start;
+    padding-right: 2px;
+  }
 }
 
 .passage-pane {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
-  padding: 22px 24px;
+  padding: 16px 20px;
   box-shadow: var(--shadow);
 }
 
@@ -1031,11 +1121,17 @@ code {
 .vocab-card.revealed .vocab-zh { filter: none !important; }
 
 /* RESPONSIVE */
-@media (max-width: 1080px) {
+@media (max-width: 860px) {
   .hero-card, .rules-grid, .workbench, .special-grid, .vocab-grid {
     grid-template-columns: 1fr;
   }
+  .passage-pane {
+    max-height: 44vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
   .question-pane { position: static; }
+  .passage-select { max-width: 190px; }
 }
 @media (max-width: 680px) {
   .warmup-grid, .pv-list { grid-template-columns: 1fr; }

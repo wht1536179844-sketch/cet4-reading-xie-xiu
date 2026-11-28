@@ -12,6 +12,8 @@
     mode: "sim", // "sim" | "blind" | "guided"
     maskUnknown: true,
     locateChallenge: false,
+    focusOnlyPara: false,
+    showLegend: false,
     foundParaForQ: {}, // `${passageId}_${num}` -> boolean
     locateFeedback: null, // { type: "ok" | "hint", text: string }
     knifeOn: false,
@@ -268,54 +270,40 @@
     });
   }
 
-  // Render Passage Selector + Workbench
-  function renderPassageSelector() {
-    const wrap = document.getElementById("passageSelector");
-    const filtered = DATA.passages.filter((p) => {
+  function getFilteredPassages() {
+    return DATA.passages.filter((p) => {
       if (state.yearFilter === "2026") return p.id.startsWith("26");
       if (state.yearFilter === "2025") return p.id.startsWith("25");
       return true;
     });
-    const chips = filtered
-      .map((p) => {
-        const answered = p.questions.filter((q) => state.answers[`${p.id}_${q.num}`]).length;
-        const okCount = p.questions.filter((q) => state.answers[`${p.id}_${q.num}`]?.correct).length;
-        const active = !state.specialView && state.passageId === p.id;
-        return `
-          <button type="button" class="p-chip ${active ? "active" : ""}" data-pid="${p.id}">
-            <span class="p-chip-top">${escHtml(p.tag)} ${answered ? `<span class="p-chip-badge">${okCount}/${p.questions.length}</span>` : ""}</span>
-            <span class="p-chip-title">${escHtml(p.title.split("（")[0])}</span>
-          </button>
-        `;
-      })
-      .join("");
+  }
 
-    const specialChip =
-      state.yearFilter === "2026"
-        ? ""
-        : `
-      <button type="button" class="p-chip ${state.specialView ? "active" : ""}" data-special="1">
-        <span class="p-chip-top">25.12 第1&2套（4篇）</span>
-        <span class="p-chip-title">核心句套路特训卡</span>
-      </button>
-    `;
+  // Render Passage Selector (<select> + prev/next)
+  function renderPassageSelector() {
+    const sel = document.getElementById("passageSelect");
+    const prevBtn = document.getElementById("prevPassageBtn");
+    const nextBtn = document.getElementById("nextPassageBtn");
+    if (!sel) return;
 
-    wrap.innerHTML = chips + specialChip;
-
-    wrap.querySelectorAll(".p-chip").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (btn.dataset.special) {
-          state.specialView = true;
-        } else {
-          state.specialView = false;
-          state.passageId = btn.dataset.pid;
-          state.qIndex = 0;
-          state.openStep = 1;
-          state.revealAllOptions = false;
-        }
-        renderPractice();
-      });
+    const filtered = getFilteredPassages();
+    const opts = filtered.map((p, idx) => {
+      const answered = p.questions.filter((q) => state.answers[`${p.id}_${q.num}`]).length;
+      const okCount = p.questions.filter((q) => state.answers[`${p.id}_${q.num}`]?.correct).length;
+      const score = answered ? ` [${okCount}/${p.questions.length}]` : "";
+      const title = p.title.split("（")[0];
+      return `<option value="${p.id}">${idx + 1}. ${escHtml(p.tag)} · ${escHtml(title)}${score}</option>`;
     });
+
+    if (state.yearFilter !== "2026") {
+      opts.push(`<option value="__special__">★ 25.12 第1&2套核心特训卡（4篇）</option>`);
+    }
+
+    sel.innerHTML = opts.join("");
+    sel.value = state.specialView ? "__special__" : state.passageId;
+
+    const curIdx = filtered.findIndex((p) => p.id === state.passageId);
+    if (prevBtn) prevBtn.disabled = state.specialView || curIdx <= 0;
+    if (nextBtn) nextBtn.disabled = state.specialView || curIdx < 0 || curIdx >= filtered.length - 1;
   }
 
   function getCurrentPassage() {
@@ -323,11 +311,13 @@
   }
 
   function renderRoadmap() {
+    const panel = document.getElementById("roadmapPanel");
     const wrap = document.getElementById("roadmapStages");
     const btn = document.getElementById("toggleRoadmapBtn");
     if (!wrap || !DATA.roadmap) return;
+    panel?.classList.toggle("hidden", !state.roadmapOpen);
     wrap.classList.toggle("collapsed", !state.roadmapOpen);
-    if (btn) btn.textContent = state.roadmapOpen ? "收起路线 ▴" : "展开通关路线 ▾";
+    if (btn) btn.textContent = state.roadmapOpen ? "🗺️ 收起路线 ▴" : "🗺️ 通关路线 ▾";
 
     wrap.innerHTML = DATA.roadmap
       .map(
@@ -375,8 +365,12 @@
           state.passageId = c.dataset.rmId;
           state.qIndex = 0;
           state.openStep = 1;
+          state.simRevealLocate = false;
+          state.simRevealHow = false;
+          state.locateFeedback = null;
           state.revealAllOptions = false;
         }
+        state.roadmapOpen = false;
         renderPractice();
       });
     });
@@ -385,9 +379,21 @@
   function scrollToQuestionPara(q) {
     if (!q || !q.locatePara) return;
     requestAnimationFrame(() => {
+      const pane = document.getElementById("passagePane");
       const el = document.getElementById(`para-${q.locatePara}`);
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (!el) return;
+      if (pane && pane.scrollHeight > pane.clientHeight + 10) {
+        const targetTop = el.offsetTop - pane.clientHeight / 2 + el.clientHeight / 2;
+        pane.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+      } else {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
     });
+  }
+
+  function resetQuestionPaneScroll() {
+    const qPane = document.getElementById("questionPane");
+    if (qPane) qPane.scrollTop = 0;
   }
 
   function renderPractice() {
@@ -409,7 +415,6 @@
     }
 
     workbench.classList.remove("hidden");
-    legendBar.classList.remove("hidden");
     modeControls.classList.remove("hidden");
     specialPane.classList.add("hidden");
 
@@ -422,6 +427,15 @@
     const isBlindSubmitted = Boolean(state.blindSubmitted[p.id]);
     const hideHints = isBlind && !isBlindSubmitted;
     const allAnswered = p.questions.every((item) => Boolean(state.answers[`${p.id}_${item.num}`]));
+
+    legendBar.classList.toggle("hidden", hideHints || !state.showLegend);
+
+    const focusBtn = document.getElementById("focusOnlyBtn");
+    if (focusBtn) {
+      focusBtn.classList.toggle("hidden", hideHints);
+      focusBtn.classList.toggle("active-pill", state.focusOnlyPara);
+      focusBtn.textContent = state.focusOnlyPara ? "📄 展开全文" : "🎯 只看本段";
+    }
 
     // Mode buttons & toggles
     document.querySelectorAll(".mode-btn[data-mode]").forEach((b) => {
@@ -471,6 +485,7 @@
       locateFeedbackHtml +
       p.paragraphs
         .map((para, idx) => {
+          if (state.focusOnlyPara && !hideHints && para.id !== q.locatePara) return "";
           const focused = para.id === activeParaId;
           const dimmed = isSim && activeParaId && !focused;
           const clickable = isSim && state.locateChallenge && !paraLocated;
@@ -585,9 +600,11 @@
         state.openStep = 1;
         state.simRevealLocate = false;
         state.simRevealHow = false;
+        state.locateFeedback = null;
         state.revealAllOptions = false;
         renderPractice();
-        if (state.mode === "sim") scrollToQuestionPara(getCurrentPassage().questions[state.qIndex]);
+        resetQuestionPaneScroll();
+        if (state.mode === "sim" && !state.locateChallenge) scrollToQuestionPara(getCurrentPassage().questions[state.qIndex]);
       });
     });
 
@@ -807,6 +824,7 @@
         state.locateFeedback = null;
         state.revealAllOptions = false;
         renderPractice();
+        resetQuestionPaneScroll();
         if (state.mode === "sim" && !state.locateChallenge) scrollToQuestionPara(getCurrentPassage().questions[state.qIndex]);
       }
     });
@@ -820,6 +838,7 @@
         state.locateFeedback = null;
         state.revealAllOptions = false;
         renderPractice();
+        resetQuestionPaneScroll();
         if (state.mode === "sim" && !state.locateChallenge) scrollToQuestionPara(getCurrentPassage().questions[state.qIndex]);
       }
     });
@@ -1071,8 +1090,66 @@
       renderWarmup();
     });
 
-    document.getElementById("closeGuideStripBtn")?.addEventListener("click", () => {
-      document.getElementById("simGuideStrip")?.classList.add("hidden");
+    document.getElementById("passageSelect")?.addEventListener("change", (e) => {
+      if (e.target.value === "__special__") {
+        state.specialView = true;
+      } else {
+        state.specialView = false;
+        state.passageId = e.target.value;
+        state.qIndex = 0;
+        state.openStep = 1;
+        state.simRevealLocate = false;
+        state.simRevealHow = false;
+        state.locateFeedback = null;
+        state.revealAllOptions = false;
+      }
+      renderPractice();
+      if (!state.specialView && state.mode === "sim" && !state.locateChallenge) {
+        scrollToQuestionPara(getCurrentPassage().questions[0]);
+      }
+    });
+
+    document.getElementById("prevPassageBtn")?.addEventListener("click", () => {
+      const list = getFilteredPassages();
+      const idx = list.findIndex((p) => p.id === state.passageId);
+      if (idx > 0) {
+        state.specialView = false;
+        state.passageId = list[idx - 1].id;
+        state.qIndex = 0;
+        state.simRevealLocate = false;
+        state.simRevealHow = false;
+        state.locateFeedback = null;
+        renderPractice();
+      }
+    });
+
+    document.getElementById("nextPassageBtn")?.addEventListener("click", () => {
+      const list = getFilteredPassages();
+      const idx = list.findIndex((p) => p.id === state.passageId);
+      if (idx >= 0 && idx < list.length - 1) {
+        state.specialView = false;
+        state.passageId = list[idx + 1].id;
+        state.qIndex = 0;
+        state.simRevealLocate = false;
+        state.simRevealHow = false;
+        state.locateFeedback = null;
+        renderPractice();
+      }
+    });
+
+    document.getElementById("focusOnlyBtn")?.addEventListener("click", () => {
+      state.focusOnlyPara = !state.focusOnlyPara;
+      renderPractice();
+    });
+
+    document.getElementById("toggleLegendBtn")?.addEventListener("click", () => {
+      state.showLegend = !state.showLegend;
+      renderPractice();
+    });
+
+    document.getElementById("closeRoadmapBtn")?.addEventListener("click", () => {
+      state.roadmapOpen = false;
+      renderRoadmap();
     });
 
     document.querySelectorAll(".mode-btn[data-mode]").forEach((btn) => {
