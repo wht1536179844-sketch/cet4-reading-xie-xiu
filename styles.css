@@ -1759,3 +1759,310 @@ code {
   justify-content: space-between;
   gap: 6px;
 }
+
+/* =========================================================
+   夜间护眼模式 + 大字号 + 床上单手底部操作栏
+   ========================================================= */
+.extra-toggles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mobile-tools-btn {
+  display: none;
+}
+
+.mobile-dock {
+  display: none;
+}
+
+/* 大字护眼模式 */
+body.large-font .passage-body {
+  font-size: 18.5px;
+  line-height: 1.95;
+}
+
+body.large-font .q-stem {
+  font-size: 18.5px;
+}
+
+body.large-font .opt-top {
+  font-size: 16px;
+}
+
+/* 夜间护眼主题（低眩光暖炭灰，非刺眼纯黑白） */
+body.dark-mode {
+  --bg: #111317;
+  --surface: #1a1d23;
+  --surface-soft: #22262e;
+  --border: #2e3440;
+  --border-strong: #3e4656;
+  --ink: #e2dcd0;
+  --ink-2: #a8a29e;
+  --ink-3: #86827c;
+  --primary: #60a5fa;
+  --primary-soft: rgba(59, 130, 246, 0.16);
+  --attitude: #fb923c;
+  --attitude-soft: rgba(249, 115, 22, 0.16);
+  --contrast: #f87171;
+  --contrast-soft: rgba(239, 68, 68, 0.16);
+  --match: #34d399;
+  --match-soft: rgba(16, 185, 129, 0.16);
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+body.dark-mode .topbar {
+  background: rgba(22, 25, 30, 0.94);
+}
+
+body.dark-mode code {
+  background: #282d37;
+  color: #e2dcd0;
+}
+
+body.dark-mode .brand-badge,
+body.dark-mode .mode-btn.active,
+body.dark-mode .q-pill.active,
+body.dark-mode .filter-chip.active,
+body.dark-mode .btn-primary {
+  background: #3b82f6;
+  color: #fff;
+  border-color: #3b82f6;
+}
+
+body.dark-mode .passage-select {
+  background: #22262e;
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+body.dark-mode .para-num {
+  background: #2a2f3a;
+  color: var(--ink-2);
+}
+
+body.dark-mode .para-block.para-focused {
+  background: #1f2530;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.22);
+}
+
+body.dark-mode .para-focus-badge {
+  background: rgba(59, 130, 246, 0.22);
+  color: #93c5fd;
+}
+
+body.dark-mode .hl-active-loc {
+  background: rgba(234, 179, 8, 0.26);
+  color: #fef3c7;
+  box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.55);
+}
+
+body.dark-mode .vocab-circle {
+  border-color: #818cf8;
+  background: rgba(99, 102, 241, 0.18);
+  color: #e8e4da;
+}
+
+body.dark-mode .vocab-circle:hover {
+  background: rgba(99, 102, 241, 0.32);
+}
+
+body.dark-mode .vocab-circle.is-key {
+  border-color: #fb923c;
+  background: rgba(249, 115, 22, 0.18);
+  color: #fde68a;
+}
+
+body.dark-mode .vocab-circle.is-key:hover {
+  background: rgba(249, 115, 22, 0.32);
+}
+
+body.dark-mode .vocab-circle.mastered {
+  border-color: #34d399;
+  background: rgba(16, 185, 129, 0.16);
+  color: #a7f3d0;
+}
+
+body.dark-mode .unk-word {
+  background: #282d37;
+  text-shadow: 0 0 6.5px rgba(226, 220, 208, 0.5);
+  border-bottom-color: #525b6e;
+}
+
+body.dark-mode .unk-word.peeked {
+  background: rgba(217, 119, 6, 0.25);
+  color: #fde68a;
+  border-bottom-color: #f59e0b;
+}
+
+body.dark-mode .word-popover {
+  background: #22262e;
+  border-color: #3e4656;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+body.dark-mode .wp-zh {
+  color: #f3efe6;
+}
+
+body.dark-mode .wp-badge.key {
+  background: rgba(249, 115, 22, 0.22);
+  color: #fdba74;
+}
+
+body.dark-mode .wp-badge.core {
+  background: rgba(99, 102, 241, 0.22);
+  color: #c7d2fe;
+}
+
+body.dark-mode .circle-hint-bar,
+body.dark-mode .sim-hint-box,
+body.dark-mode .vq-tip {
+  background: #22262e;
+  border-color: #2e3440;
+  color: var(--ink);
+}
+
+body.dark-mode .passage-strategy-banner,
+body.dark-mode .warmup-explain {
+  background: rgba(217, 119, 6, 0.14);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #fde68a;
+}
+
+body.dark-mode .opt-letter {
+  background: #2a2f3a;
+  color: var(--ink);
+}
+
+body.dark-mode .opt-card.correct .opt-letter {
+  background: #059669;
+  color: #fff;
+}
+
+body.dark-mode .opt-card.wrong .opt-letter {
+  background: #dc2626;
+  color: #fff;
+}
+
+body.dark-mode .vq-opt.correct {
+  color: #6ee7b7;
+}
+
+body.dark-mode .vq-opt.wrong {
+  color: #fca5a5;
+}
+
+body.dark-mode .btn-tiny,
+body.dark-mode .btn-ghost {
+  background: #22262e;
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+/* 手机 / 平板躺床上单手模式 */
+@media (max-width: 860px) {
+  .brand-sub,
+  .topbar-stats .stat-chip {
+    display: none;
+  }
+
+  .brand h1 {
+    font-size: 15px;
+  }
+
+  .nav-tab {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .mobile-tools-btn {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .extra-toggles {
+    display: none;
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .extra-toggles.open {
+    display: flex;
+  }
+
+  .passage-pane {
+    max-height: 40vh;
+    padding: 14px 15px;
+  }
+
+  .passage-body {
+    font-size: 16.5px;
+    line-height: 1.9;
+  }
+
+  .q-card {
+    padding: 15px 16px;
+  }
+
+  .opt-card {
+    padding: 12px 14px;
+    min-height: 44px;
+  }
+
+  #view-practice {
+    padding-bottom: 68px;
+  }
+
+  .mobile-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    display: grid;
+    grid-template-columns: 1fr 1.15fr 1fr 1fr;
+    gap: 6px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.12);
+  }
+
+  .mob-dock-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface-soft);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 9px 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .mob-dock-btn.primary {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #fff;
+  }
+
+  .mob-dock-btn:disabled {
+    opacity: 0.45;
+  }
+
+  /* 手机端词义气泡贴底居中，拇指正好点 */
+  .word-popover {
+    left: 10px !important;
+    right: 10px !important;
+    width: auto !important;
+    max-width: none !important;
+    top: auto !important;
+    bottom: calc(64px + env(safe-area-inset-bottom)) !important;
+  }
+}

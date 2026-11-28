@@ -4,9 +4,36 @@
   const EXTRA_BASIC = window.CET4_EXTRA_BASIC || [];
   const STORAGE_KEY = "cet4_xiexiu_2025_progress_v1";
   const MASTERED_KEY = "cet4_xiexiu_mastered_words_v1";
+  const THEME_KEY = "cet4_xiexiu_theme_v1";
+  const FONT_KEY = "cet4_xiexiu_font_v1";
+
+  function detectDefaultDarkMode() {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === "dark") return true;
+      if (saved === "light") return false;
+    } catch {
+      // ignore
+    }
+    const hour = new Date().getHours();
+    const isNight = hour >= 19 || hour < 7;
+    const sysDark = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    return isNight || sysDark;
+  }
+
+  function loadLargeFont() {
+    try {
+      return localStorage.getItem(FONT_KEY) === "1";
+    } catch {
+      return false;
+    }
+  }
 
   const state = {
     view: "practice",
+    darkMode: detectDefaultDarkMode(),
+    largeFont: loadLargeFont(),
+    speakingParaId: null,
     yearFilter: "all",
     roadmapOpen: false,
     passageId: DATA.passages[0].id,
@@ -564,6 +591,16 @@
       focusBtn.classList.toggle("hidden", hideHints);
       focusBtn.classList.toggle("active-pill", state.focusOnlyPara);
       focusBtn.textContent = state.focusOnlyPara ? "📄 展开全文" : "🎯 只看本段";
+    }
+
+    const mobPrev = document.getElementById("mobPrevQBtn");
+    const mobNext = document.getElementById("mobNextQBtn");
+    const mobFocus = document.getElementById("mobFocusBtn");
+    if (mobPrev) mobPrev.disabled = state.qIndex === 0;
+    if (mobNext) mobNext.disabled = state.qIndex >= p.questions.length - 1;
+    if (mobFocus) {
+      mobFocus.classList.toggle("hidden", hideHints);
+      mobFocus.textContent = state.focusOnlyPara ? "📄 全文" : "🎯 只看本段";
     }
 
     // Mode buttons & toggles
@@ -1325,8 +1362,102 @@
     }
   }
 
+  function applyDisplayPrefs() {
+    if (typeof document === "undefined" || !document.body) return;
+    document.body.classList.toggle("dark-mode", state.darkMode);
+    document.body.classList.toggle("large-font", state.largeFont);
+    const themeBtn = document.getElementById("themeToggleBtn");
+    if (themeBtn) themeBtn.textContent = state.darkMode ? "☀️ 日间" : "🌙 夜间";
+    const fontBtn = document.getElementById("fontSizeToggleBtn");
+    if (fontBtn) {
+      fontBtn.textContent = state.largeFont ? "A-" : "A+";
+      fontBtn.classList.toggle("active-pill", state.largeFont);
+    }
+  }
+
+  function stepQuestion(delta) {
+    const p = getCurrentPassage();
+    const next = state.qIndex + delta;
+    if (next < 0 || next >= p.questions.length) return;
+    state.qIndex = next;
+    state.openStep = 1;
+    state.simRevealLocate = false;
+    state.simRevealHow = false;
+    state.locateFeedback = null;
+    state.revealAllOptions = false;
+    closeWordPopover();
+    renderPractice();
+    resetQuestionPaneScroll();
+    if (state.mode === "sim" && !state.locateChallenge) {
+      scrollToQuestionPara(p.questions[state.qIndex]);
+    }
+  }
+
   // Bind global controls
   function init() {
+    applyDisplayPrefs();
+
+    document.getElementById("themeToggleBtn")?.addEventListener("click", () => {
+      state.darkMode = !state.darkMode;
+      try {
+        localStorage.setItem(THEME_KEY, state.darkMode ? "dark" : "light");
+      } catch {
+        // ignore
+      }
+      applyDisplayPrefs();
+    });
+
+    document.getElementById("fontSizeToggleBtn")?.addEventListener("click", () => {
+      state.largeFont = !state.largeFont;
+      try {
+        localStorage.setItem(FONT_KEY, state.largeFont ? "1" : "0");
+      } catch {
+        // ignore
+      }
+      applyDisplayPrefs();
+    });
+
+    document.getElementById("mobileToolsToggleBtn")?.addEventListener("click", () => {
+      document.getElementById("extraTogglesWrap")?.classList.toggle("open");
+    });
+
+    document.getElementById("mobPrevQBtn")?.addEventListener("click", () => stepQuestion(-1));
+    document.getElementById("mobNextQBtn")?.addEventListener("click", () => stepQuestion(1));
+    document.getElementById("mobFocusBtn")?.addEventListener("click", () => {
+      state.focusOnlyPara = !state.focusOnlyPara;
+      renderPractice();
+    });
+    document.getElementById("mobSpeakBtn")?.addEventListener("click", () => {
+      const p = getCurrentPassage();
+      const q = p.questions[state.qIndex] || p.questions[0];
+      const para = p.paragraphs.find((x) => x.id === q.locatePara) || p.paragraphs[0];
+      const btn = document.getElementById("mobSpeakBtn");
+      if (state.speakingParaId === para.id) {
+        try { window.speechSynthesis?.cancel(); } catch {}
+        state.speakingParaId = null;
+        if (btn) btn.textContent = "🔊 听本段";
+        return;
+      }
+      state.speakingParaId = para.id;
+      if (btn) btn.textContent = "⏹ 停止";
+      try {
+        if (window.speechSynthesis) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(para.text);
+          u.lang = "en-US";
+          u.rate = 0.92;
+          u.onend = () => {
+            state.speakingParaId = null;
+            const b = document.getElementById("mobSpeakBtn");
+            if (b) b.textContent = "🔊 听本段";
+          };
+          window.speechSynthesis.speak(u);
+        }
+      } catch {
+        // ignore
+      }
+    });
+
     document.querySelectorAll(".nav-tab").forEach((btn) => {
       btn.addEventListener("click", () => switchView(btn.dataset.view));
     });

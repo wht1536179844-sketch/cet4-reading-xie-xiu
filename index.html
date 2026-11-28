@@ -24,6 +24,8 @@
       <div class="topbar-stats" id="globalStats">
         <span class="stat-chip">已练 <strong id="doneCount">0</strong>/<span id="totalQCount">50</span> 题</span>
         <span class="stat-chip">正确率 <strong id="accRate">--</strong></span>
+        <button class="btn-ghost btn-sm" id="fontSizeToggleBtn" type="button" title="切换大字护眼">A+</button>
+        <button class="btn-ghost btn-sm" id="themeToggleBtn" type="button" title="切换夜间/日间护眼模式">🌙 夜间</button>
       </div>
     </div>
   </header>
@@ -182,29 +184,32 @@
             <button class="mode-btn" data-mode="blind" type="button">⏱️ 盲刷</button>
             <button class="mode-btn" data-mode="guided" type="button">🎓 全解析</button>
           </div>
-          <label class="knife-toggle" id="circleVocabWrap" title="把文章和选项里需要掌握的四级核心词与考点替换词画圈标出，点击就能看中文释义">
-            <input type="checkbox" id="circleVocabToggle" checked />
-            <span class="knife-slider"></span>
-            <span class="knife-label">⭕ 画圈重点词</span>
-          </label>
-          <label class="knife-toggle" id="unkMaskToggleWrap" title="把偏门生词模糊打码，只留初中词和画圈重点词，点击模糊词可偷看">
-            <input type="checkbox" id="unkMaskToggle" checked />
-            <span class="knife-slider"></span>
-            <span class="knife-label">😵 生词打码</span>
-          </label>
-          <label class="knife-toggle" id="locateChallengeWrap" title="开启后不直接标出第几段，需你在左边全文自己点出对应段落">
-            <input type="checkbox" id="locateChallengeToggle" />
-            <span class="knife-slider"></span>
-            <span class="knife-label">🔍 自己找段</span>
-          </label>
-          <label class="knife-toggle" id="knifeToggleWrap" title="灰掉例子/数字/修饰废话">
-            <input type="checkbox" id="knifeToggle" />
-            <span class="knife-slider"></span>
-            <span class="knife-label">✂️ 砍废话</span>
-          </label>
-          <div class="timer-box" id="timerBox">
-            <strong id="timerDisplay">00:00</strong>
-            <button class="btn-tiny" id="timerToggleBtn" type="button">计时</button>
+          <button class="btn-ghost btn-sm mobile-tools-btn" id="mobileToolsToggleBtn" type="button">⚙️ 开关</button>
+          <div class="extra-toggles" id="extraTogglesWrap">
+            <label class="knife-toggle" id="circleVocabWrap" title="把文章和选项里需要掌握的四级核心词与考点替换词画圈标出，点击就能看中文释义">
+              <input type="checkbox" id="circleVocabToggle" checked />
+              <span class="knife-slider"></span>
+              <span class="knife-label">⭕ 画圈重点词</span>
+            </label>
+            <label class="knife-toggle" id="unkMaskToggleWrap" title="把偏门生词模糊打码，只留初中词和画圈重点词，点击模糊词可偷看">
+              <input type="checkbox" id="unkMaskToggle" checked />
+              <span class="knife-slider"></span>
+              <span class="knife-label">😵 生词打码</span>
+            </label>
+            <label class="knife-toggle" id="locateChallengeWrap" title="开启后不直接标出第几段，需你在左边全文自己点出对应段落">
+              <input type="checkbox" id="locateChallengeToggle" />
+              <span class="knife-slider"></span>
+              <span class="knife-label">🔍 自己找段</span>
+            </label>
+            <label class="knife-toggle" id="knifeToggleWrap" title="灰掉例子/数字/修饰废话">
+              <input type="checkbox" id="knifeToggle" />
+              <span class="knife-slider"></span>
+              <span class="knife-label">✂️ 砍废话</span>
+            </label>
+            <div class="timer-box" id="timerBox">
+              <strong id="timerDisplay">00:00</strong>
+              <button class="btn-tiny" id="timerToggleBtn" type="button">计时</button>
+            </div>
           </div>
         </div>
       </div>
@@ -267,6 +272,14 @@
 
       <!-- Special View for 25.12 Set 1 & Set 2 Core Excerpt Drills -->
       <div class="special-set-pane hidden" id="specialSetPane"></div>
+
+      <!-- 手机/平板躺床上单手底部快捷条 -->
+      <div class="mobile-dock" id="mobileDock">
+        <button type="button" class="mob-dock-btn" id="mobPrevQBtn">← 上一题</button>
+        <button type="button" class="mob-dock-btn" id="mobFocusBtn">🎯 只看本段</button>
+        <button type="button" class="mob-dock-btn" id="mobSpeakBtn">🔊 听本段</button>
+        <button type="button" class="mob-dock-btn primary" id="mobNextQBtn">下一题 →</button>
+      </div>
     </section>
 
     <!-- VIEW 3: HIGH-FREQ SIGNAL WORDS & PARAPHRASES -->
