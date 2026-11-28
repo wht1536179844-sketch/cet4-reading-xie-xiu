@@ -1,5 +1,40 @@
 // 2025 CET-4 仔细阅读「对象·态度·逻辑」带练数据
 window.CET4_DATA = {
+  roadmap: [
+    {
+      stage: "第1关 · ★☆☆☆☆ 入门直白篇（先建立信心）",
+      desc: "建议开启「🎓 老师带练 + ✂️ 砍掉废话」，练习定位后五步之内直接选。",
+      items: [
+        { id: "2606_s1_p1", label: "① 26.06 套1 P1 · 有机食品", note: "视频前半段原篇 · 初中词秒杀" },
+        { id: "2506_s1_p1", label: "② 25.06 套1 P1 · 大熊猫", note: "新旧对比 · 时态未然vs已然" },
+        { id: "2606_s2_p2", label: "③ 26.06 套2 P2 · 音乐共通语言", note: "正向基调 · 题文同序极顺" },
+        { id: "2606_s1_p2", label: "④ 26.06 套1 P2 · 利他与自私", note: "however转折 · 末段推断" }
+      ]
+    },
+    {
+      stage: "第2关 · ★★★☆☆ 中等进阶篇（专攻转折与否定）",
+      desc: "建议先「⏱️ 盲刷」再切回带练复盘，重点练句首 While、But 看前/后、隐形否定。",
+      items: [
+        { id: "2506_s1_p2", label: "⑤ 25.06 套1 P2 · 天赋vs坚毅", note: "同位语陷阱 · But 看前/后" },
+        { id: "2506_s2_p1", label: "⑥ 25.06 套2 P1 · 着装心理学", note: "科学新发现 · 句首While反推" },
+        { id: "2506_s2_p2", label: "⑦ 25.06 套2 P2 · 古典音乐", note: "时间对比 · few 隐形否定" },
+        { id: "2506_s3_p1", label: "⑧ 25.06 套3 P1 · 外在vs内在美", note: "数字跳过 · 跨段例证坑" },
+        { id: "2606_s3_p1", label: "⑨ 26.06 套3 P1 · 生理vs道德厌恶", note: "if at all 否定 · 实验目的" },
+        { id: "2606_s3_p2", label: "⑩ 26.06 套3 P2 · 了解陌生人", note: "首段主旨 · 实地实验对比" }
+      ]
+    },
+    {
+      stage: "第3关 · ★★★★★ 高难防坑篇（专治二卷硬骨头）",
+      desc: "全程「⏱️ 盲刷 + 计时 10–12 分钟/篇」，练习盯紧主语、词缀拆词与二选一果断取舍。",
+      items: [
+        { id: "2606_s2_p1", label: "⑪ 26.06 套2 P1 · 冒充者综合征", note: "视频二卷原篇 · 主语/代入坑" },
+        { id: "2506_s3_p2", label: "⑫ 25.06 套3 P2 · 植物肉风潮", note: "例证反推长难句 · 比较级坑" },
+        { id: "2512_s3_p1", label: "⑬ 25.12 套3 P1 · 米其林纯素", note: "词性偷换 · 下一题夹逼定界" },
+        { id: "2512_s3_p2", label: "⑭ 25.12 套3 P2 · DNA基因检测", note: "non-/fore- 词缀综合验收" },
+        { special: true, label: "⑮ 25.12 套1&2 · 4篇特训卡", note: "考前速刷20题高频陷阱收尾" }
+      ]
+    }
+  ],
   warmup: [
     {
       id: "w1",
@@ -472,6 +507,667 @@ window.CET4_DATA = {
         { en: "relatives = individuals linked by blood", zh: "亲属 ＝ 有血缘关系的人", tip: "26.06 套1 P2 54题" },
         { en: "schooling and parenting → be cultivated", zh: "学校教育与家庭教养 → 可被后天培养", tip: "26.06 套1 P2 55题" },
         { en: "controversial", zh: "有争议的（正反两面常有转折）", tip: "26.06 套1 P2 首段信号词" }
+      ]
+    },
+
+    // =========================================================
+    // 0-3. 2026.06 Set 2 Passage 1: 冒充者综合征（2026视频二卷原篇）
+    // =========================================================
+    {
+      id: "2606_s2_p1",
+      tag: "26.06 第2套 · P1",
+      title: "冒充者综合征：自卑的学霸（2026视频二卷原篇）",
+      meta: "题号 46–50 · 核心考点：生活代入法 / 五步解药 / 主语防坑",
+      strategyBanner: "2026视频二卷原篇：二卷段落少、长难句多、爱设主语坑！记住视频心法：把自己代入“考140还说自己运气好”的场景，分清“自认为靠运气”≠“真的靠运气”。",
+      paragraphs: [
+        {
+          id: "p1",
+          text: "People who systematically underestimate themselves and their own performance suffer from the so-called Impostor Phenomenon. They think that any success is due to external circumstances or just luck and chance. Those people live in constant fear that their \"deception\" will be exposed.",
+          zh: "系统性低估自己和自身表现的人患有“冒充者现象”。他们认为任何成功都归因于外部环境或仅仅是运气和巧合，并长期生活在“欺骗”会被揭穿的恐惧中。",
+          marks: [
+            { phrase: "underestimate themselves", type: "target" },
+            { phrase: "think that any success is due to external circumstances or just luck and chance", type: "match" },
+            { phrase: "constant fear", type: "attitude" }
+          ]
+        },
+        {
+          id: "p2",
+          text: "It is common for people to question their abilities now and again. A healthy amount of reflection and self-doubt can protect a person from acting impulsively. However, there are people who are permanently plagued by a massive amount of self-doubt despite delivering a good performance. They think that all of their successes are not a product of their skill or hard work; instead they attribute their own successes to external circumstances, for example, to luck and chance, or believe that their performance is massively overestimated by others. Failures, on the other hand, are always internalised as the result of their own shortcomings.",
+          zh: "人们偶尔质疑自己很正常。适度的反思和自我怀疑能防止人冲动行事。然而，有些人尽管表现优异，却长期被极度自我怀疑困扰，把成功归因于运气，把失败全算作自己的缺点。",
+          marks: [
+            { phrase: "healthy amount of reflection and self-doubt", type: "target" },
+            { phrase: "protect a person from acting impulsively", type: "match" },
+            { phrase: "However", type: "contrast" },
+            { phrase: "attribute their own successes to external circumstances, for example, to luck and chance", type: "match" },
+            { phrase: "Failures, on the other hand, are always internalised as the result of their own shortcomings.", type: "noise" }
+          ]
+        },
+        {
+          id: "p3",
+          text: "Psychologists from Martin Luther University Halle-Wittenberg examined the topic for the first time under real-life conditions. Seventy-six participants completed a range of intelligence tests and received positive feedback on them, regardless of their actual performance. They were then asked why they think they did so well. The study showed two things: First, the self-reported degree of Impostor Phenomenon is not related to actual measured intelligence or performance. Secondly, the test supported the assumption that people attribute positive results to external causes such as luck and chance, but not to their own abilities. These results are also completely unrelated to age and gender.",
+          zh: "马丁·路德大学的心理学家首次在真实条件下研究该课题。76名受试者完成智力测试并收到积极反馈后，研究发现：冒充者倾向与真实智力或表现无关，且他们倾向于把好结果归因于运气而非自身能力。",
+          marks: [
+            { phrase: "Martin Luther University Halle-Wittenberg", type: "target" },
+            { phrase: "Seventy-six participants completed a range of intelligence tests and received positive feedback on them, regardless of their actual performance.", type: "noise" },
+            { phrase: "not related to actual measured intelligence or performance", type: "attitude" },
+            { phrase: "attribute positive results to external causes such as luck and chance, but not to their own abilities", type: "match" }
+          ]
+        },
+        {
+          id: "p4",
+          text: "A permanent underestimation of one's abilities is often accompanied by the fear that this supposed intellectual deception will be exposed sooner or later. US psychologists Pauline Clance and Suzanne Imes first described this phenomenon in 1978. They observed that there is a particularly high number of successful women who do not think they are very intelligent. The Impostor Phenomenon is not defined as a mental illness. However, people who suffer from it show a higher vulnerability to depression.",
+          zh: "长期低估自己常伴随着“智力欺骗迟早被揭穿”的恐惧。美国心理学家在1978年首次描述了这一现象。它不被定义为精神疾病，但患者更容易患上抑郁症。",
+          marks: [
+            { phrase: "permanent underestimation of one's abilities", type: "target" },
+            { phrase: "accompanied by the fear", type: "match" },
+            { phrase: "Pauline Clance and Suzanne Imes", type: "target" },
+            { phrase: "not defined as a mental illness", type: "attitude" },
+            { phrase: "However", type: "contrast" },
+            { phrase: "higher vulnerability to depression", type: "match" }
+          ]
+        }
+      ],
+      questions: [
+        {
+          num: 46,
+          typeTag: "生活代入法（自认为靠运气 ≠ 真的靠运气）",
+          stem: "What do we learn from the passage about people who suffer from the so-called Impostor Phenomenon?",
+          stemCn: "关于患有“冒充者现象”的人，我们能从文章中学到什么？",
+          answer: "B",
+          locatePara: "p1",
+          locatePhrase: "They think that any success is due to external circumstances or just luck and chance.",
+          steps: {
+            step1: "圈定位词：<code>Impostor Phenomenon</code>，锁定第 1 段。",
+            step2: "读基础词：<code>They think that any success is due to ... luck and chance</code>（他们认为成功源于运气）。",
+            step3: "视频代入法排除 D：人家能拿高分/成功是真有实力，只是<strong>自己主观归因</strong>于运气（<code>attribute... to good fortune</code>），不是 D 说的“真的只能靠运气成功（rely on luck）”！"
+          },
+          options: {
+            A: { text: "They systematically underestimate their chance of success.", tag: "偷换宾语", reason: "原文低估的是 themselves and their own performance，不是成功机会。" },
+            B: { text: "They tend to attribute their achievements to good fortune.", tag: "精准同义替换", reason: "attribute ... to = think ... is due to；good fortune = luck and chance！" },
+            C: { text: "They seem to live in constant fear of being deceived.", tag: "主被动/对象反转", reason: "原文是怕自己的“欺骗（deception）”被揭穿，不是怕“被别人欺骗”。" },
+            D: { text: "They generally rely on luck and chance for success.", tag: "二卷最大迷惑坑", reason: "他们本身表现很好（delivering a good performance），只是自以为靠运气，不是真的靠运气。" }
+          }
+        },
+        {
+          num: 47,
+          typeTag: "五步之内必有解药（protect from）",
+          stem: "What do people with a healthy amount of reflection and self-doubt tend to do?",
+          stemCn: "拥有适度反思和自我怀疑的人倾向于怎么做？",
+          answer: "B",
+          locatePara: "p2",
+          locatePhrase: "A healthy amount of reflection and self-doubt can protect a person from acting impulsively.",
+          steps: {
+            step1: "圈定位词：<code>healthy amount of reflection and self-doubt</code>，定位第 2 段第 2 句。",
+            step2: "<strong>五步之内必有解药</strong>：就在同一句话里看到 <code>protect a person from acting impulsively</code>！",
+            step3: "<code>protect from</code>（阻止/克制）＝ <code>refrain from</code>，<code>impulsively</code> ＝ <code>on impulse</code>，直接选 B！"
+          },
+          options: {
+            A: { text: "Credit all their successes to hard work.", tag: "原文未提", reason: "后文说的是冒充者不认为成功源于努力，没说适度怀疑者把所有成功归功于努力。" },
+            B: { text: "Refrain from acting on impulse.", tag: "原句秒杀", reason: "refrain from acting on impulse = protect a person from acting impulsively！" },
+            C: { text: "Strive hard to perfect their skills.", tag: "原文未提", reason: "定位句附近没提磨炼技能。" },
+            D: { text: "Deliver a better performance.", tag: "跨句错位", reason: "delivering a good performance 是 However 后面冒充者的情况。" }
+          }
+        },
+        {
+          num: 48,
+          typeTag: "主语防坑（研究者给反馈 vs 受试者自评）",
+          stem: "What do Impostor Phenomenon sufferers often do according to psychologists from Martin Luther University Halle-Wittenberg?",
+          stemCn: "根据马丁·路德大学心理学家的研究，冒充者现象患者经常做什么？",
+          answer: "D",
+          locatePara: "p3",
+          locatePhrase: "attribute positive results to external causes such as luck and chance, but not to their own abilities.",
+          steps: {
+            step1: "圈定位词：<code>Martin Luther University</code>，定位第 3 段。",
+            step2: "区分主语：实验者给积极反馈（positive feedback）是实验者的动作；问的是患者怎么做——他们把好结果归因于运气，而<strong>不归功于自身能力</strong>（低估客观表现）。",
+            step3: "排除法：A 说归功于“他人”（原文是运气）；B 说否认“测出来的智力”（原文只是说两者不相关）；C 说有自信（相反），选 D（压低自己客观获评的表现）！"
+          },
+          options: {
+            A: { text: "Attribute their accomplishments to others.", tag: "偷换对象", reason: "原文归因于 external causes such as luck and chance（运气机会），不是“其他人”。" },
+            B: { text: "Deny their actual measured intelligence.", tag: "偷换概念", reason: "原文只说程度与测得的智力无关（not related to），没说他们否认智力测试。" },
+            C: { text: "Claim to have confidence in their own abilities.", tag: "态度完全相反", reason: "他们恰恰极度不自信、怀疑自己。" },
+            D: { text: "Mark down their objectively rated performance.", tag: "排除法+语义匹配", reason: "不承认好结果源于自身能力、低估自身表现 ＝ mark down（压低/低估）客观表现！" }
+          }
+        },
+        {
+          num: 49,
+          typeTag: "五步解药（accompanied by the fear）",
+          stem: "What happens when a person permanently underestimates their own abilities?",
+          stemCn: "当一个人长期低估自己的能力时会发生什么？",
+          answer: "B",
+          locatePara: "p4",
+          locatePhrase: "A permanent underestimation of one's abilities is often accompanied by the fear that this supposed intellectual deception will be exposed",
+          steps: {
+            step1: "圈定位词：<code>permanently underestimates</code>，直奔第 4 段第 1 句。",
+            step2: "<strong>视频原话</strong>：看到 <code>accompanied by the fear</code>（伴随着害怕），后面长难句看不懂就别往下看了！",
+            step3: "选项里只有 B 有 <code>fearful</code>（害怕的），直接秒选 B！"
+          },
+          options: {
+            A: { text: "They will focus their attention on external factors.", tag: "偏离定位句", reason: "第4段第1句没提关注外部因素。" },
+            B: { text: "They will be fearful of potential consequences.", tag: "关键词 fear 秒杀", reason: "be fearful of = accompanied by the fear（怕被揭穿的后果）！" },
+            C: { text: "They will count on good fortune for success.", tag: "常见误区", reason: "与46题 D 项一样，不是“指望靠运气成功”。" },
+            D: { text: "They will keep improving their own skills.", tag: "原文未提", reason: "原文完全没提不断提升技能。" }
+          }
+        },
+        {
+          num: 50,
+          typeTag: "末段 However 转折 + 精神疾病排除",
+          stem: "What do US psychologists Pauline Clance and Suzanne Imes say about Impostor Phenomenon sufferers?",
+          stemCn: "美国心理学家保琳·克兰斯和苏珊·艾姆斯对冒充者现象患者说了什么？",
+          answer: "A",
+          locatePara: "p4",
+          locatePhrase: "The Impostor Phenomenon is not defined as a mental illness. However, people who suffer from it show a higher vulnerability to depression.",
+          steps: {
+            step1: "圈定位词：<code>Pauline Clance and Suzanne Imes</code>，看第 4 段最后两句。",
+            step2: "先排坑：<code>not defined as a mental illness</code>（不是精神疾病），直接淘汰 B！",
+            step3: "抓转折 <code>However</code> 后：<code>show a higher vulnerability to depression</code>（更容易得抑郁症），<code>liable to</code> ＝ <code>vulnerability to</code>，选 A！"
+          },
+          options: {
+            A: { text: "They are more liable to have depression.", tag: "转折后精准对应", reason: "more liable to have depression = show a higher vulnerability to depression！" },
+            B: { text: "They will develop mental illnesses.", tag: "与原文直接相反", reason: "原文明确说 is not defined as a mental illness。" },
+            C: { text: "They seldom realise their potential fully.", tag: "原文未提", reason: "末段完全没提“无法发挥潜力”。" },
+            D: { text: "They will pay higher prices one day.", tag: "原文未提", reason: "末段没提“付出更高代价”。" }
+          }
+        }
+      ],
+      vocab: [
+        { en: "attribute ... to = think ... is due to", zh: "把……归因于……", tip: "26.06 套2 P1 46题" },
+        { en: "refrain from = protect from", zh: "克制 / 避免做某事", tip: "26.06 套2 P1 47题" },
+        { en: "fearful of = accompanied by the fear", zh: "害怕……", tip: "26.06 套2 P1 49题" },
+        { en: "liable to = vulnerability to", zh: "易于患上…… / 脆弱性", tip: "26.06 套2 P1 50题" }
+      ]
+    },
+
+    // =========================================================
+    // 0-4. 2026.06 Set 2 Passage 2: 音乐跨文化共通语言
+    // =========================================================
+    {
+      id: "2606_s2_p2",
+      tag: "26.06 第2套 · P2",
+      title: "音乐：跨越文化的全球共通语言",
+      meta: "题号 51–55 · 核心考点：基础词直选 / 例证细节 / 末段同义总结",
+      strategyBanner: "26.06 套2 第二篇：全篇基调非常正向（peace, harmony, unite, love），生词极少！顺着题文同序定位，五步之内直接拿满分。",
+      paragraphs: [
+        {
+          id: "p1",
+          text: "Music is a universal language. In every culture and country you will find music. It is vitally important across the globe and has the potential to bring people together in peace and harmony. One of my favorite experiences in music is seeing musicians from different cultures come together and perform as a group. When each culture brings its own unique qualities to the group, an entirely new sound is achieved. This can create extraordinary results. People can communicate with each other using music as the common language.",
+          zh: "音乐是通用语言，在全球都至关重要，有潜力让人们在和平与和谐中团结在一起。不同文化的音乐人合奏能产生全新的声音和非凡的效果。",
+          marks: [
+            { phrase: "vitally important across the globe", type: "target" },
+            { phrase: "bring people together in peace and harmony", type: "match" },
+            { phrase: "seeing musicians from different cultures come together", type: "target" },
+            { phrase: "create extraordinary results", type: "match" }
+          ]
+        },
+        {
+          id: "p2",
+          text: "One common musical thread between cultures is known as the pentatonic scale. It is astonishing how many cultures share this tool in approaching music. \"Penta-\" meaning 5, and \"tonic\" meaning tone or note. This scale can be found in music everywhere including that of Native Americans, Africans, and Asians. It is also found in popular music, blues, jazz, and rock. Using this five-note scale, musicians from around the globe have a medium through which they can relate, communicate, perform, and ultimately understand each other.",
+          zh: "不同文化间一个共同的音乐线索是五声音阶。这种音阶在世界各地的音乐中都能找到，包括美洲原住民、非洲人和亚洲人的音乐，以及流行、蓝调、爵士和摇滚。",
+          marks: [
+            { phrase: "pentatonic scale", type: "target" },
+            { phrase: "can be found in music everywhere", type: "match" },
+            { phrase: "including that of Native Americans, Africans, and Asians. It is also found in popular music, blues, jazz, and rock.", type: "noise" }
+          ]
+        },
+        {
+          id: "p3",
+          text: "Music is tied to specific perceptual, mental and emotional faculties, including language (all societies put words to their songs), motor control (people in all societies dance), sound analysis (all musical systems have a distinct pitch and quality), and aesthetics (their tunes and rhythms are balanced between repetitiveness and chaos). There is no known society that existed without music.",
+          zh: "音乐与特定的感知、心智和情感能力紧密相连，包括语言、运动控制、声音分析和美感。已知人类社会中没有哪个是没有音乐的。",
+          marks: [
+            { phrase: "including language (all societies put words to their songs), motor control (people in all societies dance), sound analysis (all musical systems have a distinct pitch and quality), and aesthetics (their tunes and rhythms are balanced between repetitiveness and chaos).", type: "noise" }
+          ]
+        },
+        {
+          id: "p4",
+          text: "Although each culture has their own specific style and approach to music, you will find that the purposes behind music are very similar across the board. Music essentially serves to express or change emotions. It can cheer you up, sadden you, anger you, or excite you. Music is often ceremonial: used in religion, ceremony, and celebration. Music can simply be recreational: entertaining, joyful and fun. Any way you have used music, it is almost certain that every other culture has used music in the very same way. And that is something that bonds all of us. We all share a deep love for music and it has the power to unite us.",
+          zh: "尽管各文化音乐风格不同，但背后的目的非常相似：音乐本质上用来表达或改变情绪，也可用于仪式或娱乐。每种文化使用音乐的方式几乎相同，这把我们联系在一起。",
+          marks: [
+            { phrase: "Although each culture has their own specific style and approach to music", type: "noise" },
+            { phrase: "Music essentially serves to express or change emotions.", type: "match" },
+            { phrase: "every other culture has used music in the very same way", type: "match" },
+            { phrase: "power to unite us", type: "target" }
+          ]
+        }
+      ],
+      questions: [
+        {
+          num: 51,
+          typeTag: "初中词汇直选（bring together = unite）",
+          stem: "In what way is music important?",
+          stemCn: "音乐在哪些方面很重要？",
+          answer: "B",
+          locatePara: "p1",
+          locatePhrase: "It is vitally important across the globe and has the potential to bring people together in peace and harmony.",
+          steps: {
+            step1: "圈定位词：<code>important</code>，定位第 1 段第 3 句。",
+            step2: "读基础词：<code>across the globe</code>（全世界）+ <code>bring people together</code>（把人聚在一起＝团结 <code>unite</code>）。",
+            step3: "排除绝对词 D（only language），直接选 B！"
+          },
+          options: {
+            A: { text: "It is able to create novel and extraordinary emotions.", tag: "原文未提", reason: "原文说的是 create extraordinary results（声音效果），不是新奇情绪。" },
+            B: { text: "It has the power to unite people throughout the world.", tag: "原句秒杀", reason: "unite people throughout the world = bring people together across the globe！" },
+            C: { text: "It allows different cultural groups to sing in harmony.", tag: "偷换概念", reason: "in peace and harmony 指和平共处，不是字面“合唱和声”。" },
+            D: { text: "It is the only language favored by all peoples of the world.", tag: "绝对词坑（only）", reason: "原文说 common language / universal language，没说是唯一（only）语言。" }
+          }
+        },
+        {
+          num: 52,
+          typeTag: "原因定位（extraordinary = fantastic）",
+          stem: "Why does the author like to see musicians from different cultures perform together?",
+          stemCn: "为什么作者喜欢看到不同文化的音乐人一起表演？",
+          answer: "D",
+          locatePara: "p1",
+          locatePhrase: "This can create extraordinary results.",
+          steps: {
+            step1: "圈定位词：<code>musicians from different cultures</code>，定位第 1 段倒数第 2–3 句。",
+            step2: "往后看一句：<code>This can create extraordinary results.</code>（这能创造非凡的结果）。",
+            step3: "基础替换：<code>extraordinary</code>（非凡的）＝ <code>fantastic</code>，<code>results</code> 原词复现，选 D！"
+          },
+          options: {
+            A: { text: "Their musical experience can be compared.", tag: "原文未提", reason: "原文没有比较各自音乐经历。" },
+            B: { text: "Their unique skills can be displayed.", tag: "偷换名词", reason: "原文说的是 unique qualities（独特特质）带来新声音，不是展示技能。" },
+            C: { text: "A novel language can be created.", tag: "偷换对象", reason: "原文说产生 an entirely new sound（新声音），不是新语言。" },
+            D: { text: "Fantastic results can be achieved.", tag: "同义替换秒杀", reason: "Fantastic results can be achieved = create extraordinary results！" }
+          }
+        },
+        {
+          num: 53,
+          typeTag: "细节定位（everywhere = all around the world）",
+          stem: "What does the passage say about the pentatonic scale?",
+          stemCn: "关于五声音阶，文章说了什么？",
+          answer: "A",
+          locatePara: "p2",
+          locatePhrase: "This scale can be found in music everywhere",
+          steps: {
+            step1: "圈定位词：<code>pentatonic scale</code>，锁定第 2 段。",
+            step2: "跳过 <code>including...</code> 一长串例子，直接抓主干：<code>can be found in music everywhere</code>。",
+            step3: "<code>everywhere</code> ＝ <code>all around the world</code>，直接选 A！"
+          },
+          options: {
+            A: { text: "It is present in music all around the world.", tag: "同义替换", reason: "present in music all around the world = can be found in music everywhere！" },
+            B: { text: "It is the basis for musicians' creation.", tag: "原文未提", reason: "原文只说是共同工具（tool）和媒介（medium），没说是创作基础。" },
+            C: { text: "It is helpful to understanding music.", tag: "对象偷换", reason: "末句说的是音乐人之间互相理解（understand each other），不是理解音乐。" },
+            D: { text: "It is a medium for ordinary people to relate.", tag: "对象偷换", reason: "原文主语是 musicians（音乐人），不是普通人（ordinary people）。" }
+          }
+        },
+        {
+          num: 54,
+          typeTag: "核心词直选（essentially = fundamental）",
+          stem: "What is the fundamental role of music in people's life?",
+          stemCn: "音乐在人们生活中的基本作用是什么？",
+          answer: "B",
+          locatePara: "p4",
+          locatePhrase: "Music essentially serves to express or change emotions.",
+          steps: {
+            step1: "圈定位词：<code>fundamental role</code>，到第 4 段找同义词 <code>essentially serves to</code>！",
+            step2: "<strong>五步之内必有解药</strong>：后面紧跟着 <code>express or change emotions</code>！",
+            step3: "直接选 B（To express their emotions）！"
+          },
+          options: {
+            A: { text: "To bring them together.", tag: "非根本作用定位句", reason: "这是总体影响，题干问 fundamental role 对应第4段 essentially serves to。" },
+            B: { text: "To express their emotions.", tag: "原句精准对应", reason: "fundamental role = essentially serves to；express emotions 原词复现！" },
+            C: { text: "To show their identity.", tag: "原文未提", reason: "原文未提及展示身份。" },
+            D: { text: "To keep them entertained.", tag: "次要细节", reason: "娱乐（recreational）只是后面并列列举的用途之一，不是 essentially 的基本作用。" }
+          }
+        },
+        {
+          num: 55,
+          typeTag: "同义替换（used in the very same way）",
+          stem: "In what aspect is music similar throughout the world?",
+          stemCn: "世界各地的音乐在哪个方面是相似的？",
+          answer: "D",
+          locatePara: "p4",
+          locatePhrase: "every other culture has used music in the very same way.",
+          steps: {
+            step1: "圈定位词：<code>similar throughout the world</code>，看第 4 段首句和倒数第 3 句。",
+            step2: "抓住：<code>every other culture has used music in the very same way</code>（使用音乐的方式一模一样）。",
+            step3: "<code>the way it is made use of</code> ＝ <code>used ... in the very same way</code>，直接选 D！"
+          },
+          options: {
+            A: { text: "The way people respond to it.", tag: "偷换动作", reason: "原文讲的是使用音乐的目的和方式相同，不是人们的反应方式。" },
+            B: { text: "The joy it brings to people.", tag: "以偏概全", reason: "joy 只是娱乐用途之一，音乐还能让人悲伤或愤怒。" },
+            C: { text: "The role it plays in society.", tag: "不如D精确", reason: "原文直白写了 purposes behind music / used music in the very same way。" },
+            D: { text: "The way it is made use of.", tag: "完美同义替换", reason: "be made use of = used；the way = in the very same way！" }
+          }
+        }
+      ],
+      vocab: [
+        { en: "bring together = unite", zh: "聚集 / 团结", tip: "26.06 套2 P2 51题" },
+        { en: "extraordinary = fantastic", zh: "非凡的 / 极好的", tip: "26.06 套2 P2 52题" },
+        { en: "essentially = fundamental", zh: "本质上 / 基本的", tip: "26.06 套2 P2 54题" },
+        { en: "be made use of = be used", zh: "被使用", tip: "26.06 套2 P2 55题" }
+      ]
+    },
+
+    // =========================================================
+    // 0-5. 2026.06 Set 3 Passage 1: 生理厌恶 vs 道德厌恶
+    // =========================================================
+    {
+      id: "2606_s3_p1",
+      tag: "26.06 第3套 · P1",
+      title: "生理厌恶 vs 道德厌恶（儿童心理实验）",
+      meta: "题号 46–50 · 核心考点：However转折 / 因果定位 / 末段态度推断",
+      strategyBanner: "26.06 套3 第一篇：心理学对比文，逻辑链条清晰（生理厌恶 → 道德厌恶争议 → 亲子对话实验 → 结论）。紧盯 However 和实验目的 set up to examine。",
+      paragraphs: [
+        {
+          id: "p1",
+          text: "Disgust is a universal human emotion. One type of disgust is called physical disgust, which protects us from eating or touching things that could be dangerous for us, such as raw meat or insects. Children experience physical disgust from a very early age, but do not achieve an understanding of the concept until they are around four years old.",
+          zh: "厌恶是人类普遍的情绪。一种叫生理厌恶，保护我们免于食用或触碰生肉、昆虫等危险物品。儿童很早就体验到生理厌恶，但大约四岁才理解这个概念。",
+          marks: [
+            { phrase: "physical disgust", type: "target" },
+            { phrase: "protects us from eating or touching things that could be dangerous for us", type: "match" },
+            { phrase: "such as raw meat or insects.", type: "noise" }
+          ]
+        },
+        {
+          id: "p2",
+          text: "Some researchers maintain that there is another type of disgust, called moral disgust, that protects us from engaging in activities that could be perceived as morally wrong. Examples of moral disgust include stealing, lying or cheating. However, not all academics think that moral disgust really exists. Some say that when we refer to disgust in relation to moral issues, it is only metaphorical and what we are feeling is in reality anger.",
+          zh: "一些研究者认为还有“道德厌恶”，但并非所有学者都认同。有人认为人们谈论道德厌恶时只是比喻，实际感受到的是愤怒。",
+          marks: [
+            { phrase: "moral disgust", type: "target" },
+            { phrase: "Examples of moral disgust include stealing, lying or cheating.", type: "noise" },
+            { phrase: "However", type: "contrast" },
+            { phrase: "only metaphorical and what we are feeling is in reality anger", type: "match" }
+          ]
+        },
+        {
+          id: "p3",
+          text: "If moral disgust appears quite late in development, it makes sense to think that there is actually a social component to it. Children learn about emotions in many different ways. Of special relevance are parents-children conversations about emotions. Indeed, children whose parents talk about emotions often have a better emotional understanding than children whose parents do not discuss emotions often. However, there are no studies that have examined how parents and children talk about disgust. This is what we set up to examine in our study.",
+          zh: "如果道德厌恶在发育较晚时出现，说明其中有社会成分（亲子对话等）。然而此前没有研究考察过父母和孩子如何谈论厌恶，这正是我们研究的目的。",
+          marks: [
+            { phrase: "appears quite late in development", type: "target" },
+            { phrase: "social component to it", type: "match" },
+            { phrase: "However", type: "contrast" },
+            { phrase: "how parents and children talk about disgust", type: "match" },
+            { phrase: "set up to examine", type: "target" }
+          ]
+        },
+        {
+          id: "p4",
+          text: "We asked 68 English-speaking mothers and their four- or eight-year-old children to discuss some stories about moral and physical disgust. Our preliminary findings show mothers and children do talk about disgust, but mainly about physical disgust and not so much about moral disgust. When we asked mothers and children to discuss moral issues, such as whether it is OK to play with a child who has stolen someone else's snack, they linked this type of moral wrongdoing with the emotion of anger and not disgust.",
+          zh: "我们让68位母亲和4岁或8岁孩子讨论故事，初步发现她们主要谈论生理厌恶；讨论偷零食等道德问题时，她们将其与愤怒而非厌恶联系起来。",
+          marks: [
+            { phrase: "68 English-speaking mothers and their four- or eight-year-old children", type: "noise" },
+            { phrase: "mainly about physical disgust and not so much about moral disgust", type: "attitude" },
+            { phrase: "anger and not disgust", type: "match" }
+          ]
+        },
+        {
+          id: "p5",
+          text: "Does this mean that moral disgust does not exist? Some researchers suggest moral disgust exists in adults. Our findings suggest that moral disgust is either understood at a later age or only used metaphorically, if at all, in children as old as eight years.",
+          zh: "这是否意味着道德厌恶不存在？一些研究者认为成年人中存在。我们的发现表明，在8岁及以下的儿童中，道德厌恶要么到更大年龄才被理解，要么只是比喻性的。",
+          marks: [
+            { phrase: "Our findings suggest", type: "target" },
+            { phrase: "understood at a later age or only used metaphorically, if at all, in children as old as eight years", type: "match" }
+          ]
+        }
+      ],
+      questions: [
+        {
+          num: 46,
+          typeTag: "功能定义（protects us from dangerous = keep from harmed）",
+          stem: "What does the passage tell us about physical disgust?",
+          stemCn: "关于生理厌恶，文章告诉了我们什么？",
+          answer: "C",
+          locatePara: "p1",
+          locatePhrase: "protects us from eating or touching things that could be dangerous for us",
+          steps: {
+            step1: "圈定位词：<code>physical disgust</code>，定位第 1 段第 2 句。",
+            step2: "抓基础词：<code>protects us from ... dangerous</code>（保护我们远离危险）。",
+            step3: "<code>keep us from being harmed</code>（防止受伤害）＝ <code>protects us from ... dangerous</code>，选 C！"
+          },
+          options: {
+            A: { text: "It is an emotion as contrasted with thoughts.", tag: "原文未提", reason: "原文没把情绪和思想做对比。" },
+            B: { text: "It is a concept beyond children's understanding.", tag: "程度相反", reason: "原文说4岁左右就能理解，并非无法理解。" },
+            C: { text: "It is a mechanism to keep us from being harmed.", tag: "精准替换", reason: "keep us from being harmed = protects us from ... dangerous！" },
+            D: { text: "It is an experience gained from any form of danger.", tag: "绝对词（any）", reason: "原文说的是吃或触碰危险物，不是“任何形式的危险”获得的经验。" }
+          }
+        },
+        {
+          num: 47,
+          typeTag: "However 转折后观点",
+          stem: "How do some researchers perceive moral disgust?",
+          stemCn: "一些研究者如何看待道德厌恶？",
+          answer: "C",
+          locatePara: "p2",
+          locatePhrase: "Some say that when we refer to disgust in relation to moral issues, it is only metaphorical and what we are feeling is in reality anger.",
+          steps: {
+            step1: "圈定位词：<code>some researchers / academics</code> + <code>moral disgust</code>，定位第 2 段后半部分。",
+            step2: "抓 <code>However</code> 后核心：说道德厌恶其实是比喻，<code>what we are feeling is in reality anger</code>（实际感受到的是愤怒）。",
+            step3: "直接找带 <code>anger</code> 的选项 C（用来描述愤怒的词）！"
+          },
+          options: {
+            A: { text: "It tends to appear in various forms of wrongdoing.", tag: "偷换概念", reason: "stealing/lying 是触发道德厌恶的例子，不是研究人员对它本质的看法。" },
+            B: { text: "It is just as annoying to people as physical disgust.", tag: "无中生有比较级", reason: "原文没有比较两者的烦人程度。" },
+            C: { text: "It is a term used by common folk to describe anger.", tag: "核心词 anger 秒杀", reason: "对应 only metaphorical and what we are feeling is in reality anger！" },
+            D: { text: "It stops people from doing anything morally wrong.", tag: "绝对词（anything）", reason: "第1句只说保护我们不参与（protects），没说能阻止人做“任何”错事。" }
+          }
+        },
+        {
+          num: 48,
+          typeTag: "因果 + 词义替换（social component = social interactions）",
+          stem: "Why does moral disgust appear quite late in children's development?",
+          stemCn: "为什么道德厌恶在儿童成长中出现得很晚？",
+          answer: "A",
+          locatePara: "p3",
+          locatePhrase: "If moral disgust appears quite late in development, it makes sense to think that there is actually a social component to it.",
+          steps: {
+            step1: "圈定位词：<code>appears quite late in development</code>，直奔第 3 段第 1 句。",
+            step2: "紧接着看到 <code>social component</code>，下句继续说儿童通过与父母对话学习情绪。",
+            step3: "<code>social interactions</code>（社交互动）＝ <code>social component</code> + 亲子对话，直接选 A！"
+          },
+          options: {
+            A: { text: "It needs to be learnt through social interactions.", tag: "原句+下句印证", reason: "social component + parents-children conversations = social interactions！" },
+            B: { text: "They have little control over its learning process.", tag: "原文未提", reason: "原文没提控制学习过程。" },
+            C: { text: "It is too complex for them to acquire.", tag: "原文未提", reason: "原文没说因为太复杂学不会。" },
+            D: { text: "Their parents seldom talk about emotions.", tag: "绝对化", reason: "原文对比了常谈论和不常谈论情绪的父母，没说父母“很少”谈论。" }
+          }
+        },
+        {
+          num: 49,
+          typeTag: "研究目的定位（set up to examine）",
+          stem: "What did the author and his colleagues want to examine in their experiment?",
+          stemCn: "作者和同事在实验中想考察什么？",
+          answer: "D",
+          locatePara: "p3",
+          locatePhrase: "However, there are no studies that have examined how parents and children talk about disgust. This is what we set up to examine in our study.",
+          steps: {
+            step1: "圈定位词：<code>want to examine</code>，定位第 3 段最后两句 <code>set up to examine</code>。",
+            step2: "往前指代一句：<code>how parents and children talk about disgust</code>！",
+            step3: "<code>discussed between parents and children</code> ＝ <code>parents and children talk about</code>，直接选 D！"
+          },
+          options: {
+            A: { text: "What parents tell children against moral wrongdoing.", tag: "偏离研究目的", reason: "具体故事是实验材料，核心目的是看怎么“谈论厌恶”。" },
+            B: { text: "What parents and children link moral wrongdoing to.", tag: "把结果当目的", reason: "link... to anger 是第4段发现的结果，不是第3段原本设定的研究目的。" },
+            C: { text: "How moral disgust is seen by children aged 4, 6 and 8.", tag: "数字错位", reason: "原文只测了 4 岁和 8 岁，没有 6 岁。" },
+            D: { text: "How disgust is discussed between parents and children.", tag: "原句指代秒杀", reason: "How disgust is discussed = how parents and children talk about disgust！" }
+          }
+        },
+        {
+          num: 50,
+          typeTag: "末段否定推断（if at all = rarely）",
+          stem: "What can we infer about moral disgust from the author and his colleagues' findings?",
+          stemCn: "从作者和同事的发现中，关于道德厌恶我们可以推断出什么？",
+          answer: "B",
+          locatePara: "p5",
+          locatePhrase: "moral disgust is either understood at a later age or only used metaphorically, if at all, in children as old as eight years.",
+          steps: {
+            step1: "圈定位词：<code>author and his colleagues' findings</code>，直接看末段最后一句。",
+            step2: "读关键信号：<code>understood at a later age</code>（更大年龄才懂）+ <code>if at all</code>（就算有也只是比喻）+ <code>eight years</code>。",
+            step3: "合起来就是“8岁及以下儿童中几乎不存在真正的道德厌恶”，对应 B（<code>rarely exists in children younger than eight</code>）！"
+          },
+          options: {
+            A: { text: "It is a notion hardly comprehensible to children.", tag: "扩大范围（缺年龄限定）", reason: "原文明确限定在8岁及以下儿童（at a later age 才懂），不是所有儿童都永远懂不了。" },
+            B: { text: "It rarely exists in children younger than eight.", tag: "精准对应末句", reason: "understood at a later age or only metaphorically, if at all, in children as old as 8 = rarely exists under 8！" },
+            C: { text: "It is a term most parents use when talking to children.", tag: "与第4段相反", reason: "第4段明确说母子主要谈生理厌恶，不大谈道德厌恶。" },
+            D: { text: "It exists in adults with a strong sense of justice.", tag: "无中生有", reason: "末段没提“有强烈正义感”的成年人。" }
+          }
+        }
+      ],
+      vocab: [
+        { en: "keep from being harmed = protect from dangerous", zh: "保护免受伤害", tip: "26.06 套3 P1 46题" },
+        { en: "social interactions = social component", zh: "社交互动", tip: "26.06 套3 P1 48题" },
+        { en: "discussed = talk about", zh: "讨论 / 谈论", tip: "26.06 套3 P1 49题" },
+        { en: "if at all / at a later age → rarely exists", zh: "即便有也极少 / 很晚才出现", tip: "26.06 套3 P1 50题" }
+      ]
+    },
+
+    // =========================================================
+    // 0-6. 2026.06 Set 3 Passage 2: 了解陌生人后为何更诚实
+    // =========================================================
+    {
+      id: "2606_s3_p2",
+      tag: "26.06 第3套 · P2",
+      title: "了解陌生人后为何反而更诚实？",
+      meta: "题号 51–55 · 核心考点：首段主旨 / But转折 / 实地实验对比",
+      strategyBanner: "26.06 套3 第二篇：社会心理学《Nature》研究，结构非常标准：首段直接甩出核心发现（51题），接着讲互惠假设（52题）→ 研究问题（53题）→ 实地发传单实验（54、55题）。",
+      paragraphs: [
+        {
+          id: "p1",
+          text: "After finding out details about a stranger, we mistakenly think that they also know about us. As a result, we act more honestly around them, according to a recent study in Nature.",
+          zh: "《自然》杂志的一项新研究表明，在得知陌生人的细节后，我们会错误地以为对方也了解我们，结果在他们周围表现得更诚实。",
+          marks: [
+            { phrase: "After finding out details about a stranger, we mistakenly think that they also know about us.", type: "match" },
+            { phrase: "recent study in Nature", type: "target" }
+          ]
+        },
+        {
+          id: "p2",
+          text: "Past research has found that we tend to assume social relationships are reciprocal. Most of the time this assumption is accurate: someone you think of as a friend will usually consider you a friend too. But sometimes our social ties are more one-sided: for example, you might learn something about a stranger who doesn't know you at all. Researchers Anuj Shah and Michael LaForest wondered whether our tendency to believe that social ties are reciprocal could lead us to mistakenly feel that a stranger does actually know us. In a series of lab-based studies, this is exactly what the researchers found.",
+          zh: "过去研究发现我们常假设社交关系是相互的。大多数时候没错，但有时关系是单向的。研究者想知道这种互惠倾向是否会让我们误以为陌生人也认识我们，实验室研究证实了这一点。",
+          marks: [
+            { phrase: "assume social relationships are reciprocal", type: "target" },
+            { phrase: "But sometimes our social ties are more one-sided", type: "contrast" },
+            { phrase: "wondered whether", type: "target" },
+            { phrase: "mistakenly feel that a stranger does actually know us", type: "match" }
+          ]
+        },
+        {
+          id: "p3",
+          text: "When we know about strangers, researchers stepped out of the lab to conduct a field experiment. The team developed leaflets containing fairly ordinary information about local community police officers, such as their favourite food, hobbies, or reasons for joining the police force. They then sent out these leaflets to every apartment in a number of housing developments in disadvantaged areas. The officers themselves also dropped off cards to local residents containing similar information.",
+          zh: "研究者走出实验室开展了一项实地实验：他们制作了包含当地社区警察日常信息（如最爱的食物、爱好等）的传单，并分发给多个住宅区的居民。",
+          marks: [
+            { phrase: "stepped out of the lab to conduct a field experiment", type: "match" },
+            { phrase: "such as their favourite food, hobbies, or reasons for joining the police force. They then sent out these leaflets to every apartment in a number of housing developments in disadvantaged areas.", type: "noise" }
+          ]
+        },
+        {
+          id: "p4",
+          text: "Two months later, the researchers surveyed residents at these housing developments as well as control areas that did not receive leaflets or outreach cards. Residents were asked to imagine that they had committed a crime and how likely it would be that local officers would find out about it. They also rated how well the officers in the area knew them. The team found that residents of the developments that had received the leaflets believed it more likely that local officers would find out about illegal activity than residents of the control areas. Even more strikingly, the team found that immediately after the leaflet distribution, there were fewer criminal complaints and arrests in the areas around the developments that had received the leaflets than around the control developments.",
+          zh: "两个月后调查发现，收到传单的居民更认为警察会发现违法行为。更惊人的是，传单分发后，收到传单的住宅区周边犯罪投诉和逮捕人数比对照组更少。",
+          marks: [
+            { phrase: "Even more strikingly", type: "contrast" },
+            { phrase: "fewer criminal complaints and arrests", type: "match" },
+            { phrase: "than around the control developments", type: "target" }
+          ]
+        }
+      ],
+      questions: [
+        {
+          num: 51,
+          typeTag: "首段即答案（mistakenly = wrongly assume）",
+          stem: "What is the finding of a recent study in Nature?",
+          stemCn: "《自然》杂志最近一项研究的发现是什么？",
+          answer: "C",
+          locatePara: "p1",
+          locatePhrase: "After finding out details about a stranger, we mistakenly think that they also know about us.",
+          steps: {
+            step1: "圈定位词：<code>recent study in Nature</code>，直接看第 1 段第 1 句。",
+            step2: "<strong>五步之内必有解药</strong>：<code>finding out details about a stranger</code> ＝ <code>get to know about a person</code>；<code>mistakenly think</code> ＝ <code>wrongly assume</code>。",
+            step3: "一模一样的句意复现，直接秒选 C！"
+          },
+          options: {
+            A: { text: "People are more honest with those who know them than with total strangers.", tag: "无中生有比较级", reason: "原文没比较“认识的人”和“陌生人”谁更诚实。" },
+            B: { text: "People we want to have detailed information about are keen to know about us.", tag: "语义扭曲", reason: "陌生人并不渴望了解我们，只是我们“误以为”他们了解。" },
+            C: { text: "People who get to know about a person wrongly assume the person knows them too.", tag: "原句完美替换", reason: "wrongly assume = mistakenly think；knows them too = also know about us！" },
+            D: { text: "People who are familiar with each other tend to behave honestly in their everyday dealings.", tag: "偷换对象", reason: "原文说的是单方面了解陌生人后更诚实，不是互相熟悉的人。" }
+          }
+        },
+        {
+          num: 52,
+          typeTag: "But 转折否定绝对性",
+          stem: "What does the passage say about the assumption that social relationships are reciprocal?",
+          stemCn: "关于“社交关系是相互的”这一假设，文章说了什么？",
+          answer: "C",
+          locatePara: "p2",
+          locatePhrase: "Most of the time this assumption is accurate... But sometimes our social ties are more one-sided",
+          steps: {
+            step1: "圈定位词：<code>assumption that social relationships are reciprocal</code>，定位第 2 段。",
+            step2: "看 <code>Most of the time</code> + <code>But sometimes... one-sided</code>（大多数时候对，但有时是单向的）。",
+            step3: "也就是说“并非在所有情况下都成立”，对应 C（<code>does not hold true in every situation</code>）！"
+          },
+          options: {
+            A: { text: "It is more the exception than the rule.", tag: "频率相反", reason: "原文说 Most of the time accurate（大多数时候是对的），不是“例外多于规则”。" },
+            B: { text: "It does not apply to complex relationships.", tag: "原文未提", reason: "原文说的是单向关系（one-sided），不是复杂关系。" },
+            C: { text: "It does not hold true in every situation.", tag: "转折精准概括", reason: "Most of the time accurate + But sometimes one-sided = 并非每种情况都成立！" },
+            D: { text: "It is more accurate in one-sided social ties.", tag: "逻辑完全相反", reason: "在单向关系里这个假设恰恰是错的！" }
+          }
+        },
+        {
+          num: 53,
+          typeTag: "研究问题定位（wondered whether）",
+          stem: "What did Anuj Shah and Michael LaForest want to find out about the belief that social relationships are reciprocal?",
+          stemCn: "两位研究者想弄清楚关于“社交关系互惠信念”的什么问题？",
+          answer: "D",
+          locatePara: "p2",
+          locatePhrase: "wondered whether our tendency to believe that social ties are reciprocal could lead us to mistakenly feel that a stranger does actually know us.",
+          steps: {
+            step1: "圈定位词：<code>Anuj Shah and Michael LaForest</code>，定位第 2 段倒数第 2 句 <code>wondered whether...</code>。",
+            step2: "抓核心词：<code>mistakenly feel that a stranger does actually know us</code>。",
+            step3: "<code>false assumptions about a stranger</code>（对陌生人的错误假设）完美对应，选 D！"
+          },
+          options: {
+            A: { text: "Whether it may resolve misunderstandings about social ties.", tag: "态度相反", reason: "它恰恰导致误解，不是解决误解。" },
+            B: { text: "Whether it could help develop one's relationships with strangers.", tag: "原文未提", reason: "没讨论发展与陌生人的关系。" },
+            C: { text: "Whether it could help strengthen interpersonal relationships.", tag: "原文未提", reason: "没提增强人际关系。" },
+            D: { text: "Whether it may lead to false assumptions about a stranger.", tag: "原句替换秒杀", reason: "lead to false assumptions = lead us to mistakenly feel！" }
+          }
+        },
+        {
+          num: 54,
+          typeTag: "细节转折（Even more strikingly + field experiment）",
+          stem: "When did Anuj Shah and Michael LaForest find something really interesting in their research?",
+          stemCn: "两位研究者什么时候在研究中发现了真正有意思/惊人的事情？",
+          answer: "C",
+          locatePara: "p3",
+          locatePhrase: "stepped out of the lab to conduct a field experiment.",
+          steps: {
+            step1: "圈定位词：<code>really interesting</code> 对应第 4 段 <code>Even more strikingly</code>（更惊人的是）。",
+            step2: "往前找场景：第 3 段开头明确说了 <code>stepped out of the lab to conduct a field experiment</code>（走出实验室做实地实验）。",
+            step3: "直接选 C（<code>During a field experiment</code>）！"
+          },
+          options: {
+            A: { text: "During lab-based studies.", tag: "非令人惊叹的阶段", reason: "实验室研究只是验证了前面的假设，真正令人惊叹（strikingly）的犯罪下降是在实地实验中。" },
+            B: { text: "While investigating local residents' crime.", tag: "偷换动作", reason: "研究者没有去“侦查居民犯罪”，只是发了警察信息传单后做问卷和统计。" },
+            C: { text: "During a field experiment.", tag: "原词精准对应", reason: "第3–4段整个传单实验就是 field experiment！" },
+            D: { text: "While talking to police officers nearby.", tag: "原文未提", reason: "没说是在跟附近警察聊天时发现的。" }
+          }
+        },
+        {
+          num: 55,
+          typeTag: "末句对比（fewer crimes than control）",
+          stem: "What happened in the areas around the housing developments subjected to the studies?",
+          stemCn: "接受研究的住宅区周边区域发生了什么？",
+          answer: "A",
+          locatePara: "p4",
+          locatePhrase: "there were fewer criminal complaints and arrests in the areas around the developments that had received the leaflets than around the control developments.",
+          steps: {
+            step1: "定位最后一段最后一句（<code>around the developments...</code>）。",
+            step2: "抓核心对比词：<code>fewer criminal complaints and arrests ... than around the control developments</code>。",
+            step3: "<code>saw fewer crimes than the control developments</code>（犯罪比对照组更少），直接选 A！"
+          },
+          options: {
+            A: { text: "They saw fewer crimes than the control developments.", tag: "原句完美对应", reason: "fewer crimes = fewer criminal complaints and arrests！" },
+            B: { text: "They witnessed a swifter elimination of illegal activities.", tag: "程度偷换（消除）", reason: "只是数量更少（fewer），不是“更迅速地消除（elimination）”。" },
+            C: { text: "Local police responded more quickly to criminal complaints than before.", tag: "偷换主语", reason: "原文没说警察出警变快了。" },
+            D: { text: "Local police related better to residents there than to those in other areas.", tag: "原文未提", reason: "没比较警民关系是否更好。" }
+          }
+        }
+      ],
+      vocab: [
+        { en: "wrongly assume = mistakenly think", zh: "错误地以为", tip: "26.06 套3 P2 51题" },
+        { en: "hold true in every situation", zh: "在所有情况下都成立", tip: "26.06 套3 P2 52题" },
+        { en: "field experiment", zh: "实地实验（走出实验室）", tip: "26.06 套3 P2 54题" },
+        { en: "fewer crimes = fewer criminal complaints and arrests", zh: "更少的犯罪", tip: "26.06 套3 P2 55题" }
       ]
     },
 

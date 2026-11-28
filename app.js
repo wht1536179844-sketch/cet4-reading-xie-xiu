@@ -5,6 +5,7 @@
   const state = {
     view: "method",
     yearFilter: "all",
+    roadmapOpen: true,
     passageId: DATA.passages[0].id,
     specialView: false,
     qIndex: 0,
@@ -229,7 +230,68 @@
     return DATA.passages.find((p) => p.id === state.passageId) || DATA.passages[0];
   }
 
+  function renderRoadmap() {
+    const wrap = document.getElementById("roadmapStages");
+    const btn = document.getElementById("toggleRoadmapBtn");
+    if (!wrap || !DATA.roadmap) return;
+    wrap.classList.toggle("collapsed", !state.roadmapOpen);
+    if (btn) btn.textContent = state.roadmapOpen ? "收起路线 ▴" : "展开通关路线 ▾";
+
+    wrap.innerHTML = DATA.roadmap
+      .map(
+        (st) => `
+        <div class="rm-stage">
+          <div class="rm-stage-head">
+            <strong>${escHtml(st.stage)}</strong>
+            <span>${escHtml(st.desc)}</span>
+          </div>
+          <div class="rm-items">
+            ${st.items
+              .map((it) => {
+                const isActive = it.special ? state.specialView : !state.specialView && state.passageId === it.id;
+                let badge = "";
+                if (!it.special) {
+                  const p = DATA.passages.find((x) => x.id === it.id);
+                  if (p) {
+                    const ans = p.questions.filter((q) => state.answers[`${p.id}_${q.num}`]).length;
+                    const ok = p.questions.filter((q) => state.answers[`${p.id}_${q.num}`]?.correct).length;
+                    if (ans) {
+                      badge = `<span class="rm-badge ${ans === p.questions.length ? "done" : ""}">${ok}/${p.questions.length}</span>`;
+                    }
+                  }
+                }
+                return `
+                  <button type="button" class="rm-card ${isActive ? "active" : ""}" data-rm-id="${it.id || ""}" data-rm-special="${it.special ? "1" : ""}">
+                    <div class="rm-card-top"><span>${escHtml(it.label)}</span>${badge}</div>
+                    <div class="rm-card-note">${escHtml(it.note)}</div>
+                  </button>
+                `;
+              })
+              .join("")}
+          </div>
+        </div>
+      `
+      )
+      .join("");
+
+    wrap.querySelectorAll(".rm-card").forEach((c) => {
+      c.addEventListener("click", () => {
+        if (c.dataset.rmSpecial) {
+          state.specialView = true;
+        } else {
+          state.specialView = false;
+          state.passageId = c.dataset.rmId;
+          state.qIndex = 0;
+          state.openStep = 1;
+          state.revealAllOptions = false;
+        }
+        renderPractice();
+      });
+    });
+  }
+
   function renderPractice() {
+    renderRoadmap();
     renderPassageSelector();
 
     const workbench = document.getElementById("workbench");
@@ -665,6 +727,11 @@
     });
 
     document.getElementById("timerToggleBtn").addEventListener("click", toggleTimer);
+
+    document.getElementById("toggleRoadmapBtn")?.addEventListener("click", () => {
+      state.roadmapOpen = !state.roadmapOpen;
+      renderRoadmap();
+    });
 
     document.querySelectorAll(".yf-chip").forEach((btn) => {
       btn.addEventListener("click", () => {
