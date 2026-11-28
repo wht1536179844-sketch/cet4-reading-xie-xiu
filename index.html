@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>初中词汇 · 2025四级仔细阅读带练工作台（对象·态度·逻辑）</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">CET-4 2025</span>
+        <div>
+          <h1>初中词汇 · 四级仔细阅读带练工坊</h1>
+          <p class="brand-sub">基于「对象 · 态度 · 逻辑」不翻译做题法 · 专治词汇量低读不懂全文</p>
+        </div>
+      </div>
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-view="method" type="button">1. 5分钟心法导学</button>
+        <button class="nav-tab" data-view="practice" type="button">2. 2025真题带练 <span class="tab-pill">12篇全覆盖</span></button>
+        <button class="nav-tab" data-view="vocab" type="button">3. 信号词与替换词库</button>
+      </nav>
+      <div class="topbar-stats" id="globalStats">
+        <span class="stat-chip">已练 <strong id="doneCount">0</strong>/40 题</span>
+        <span class="stat-chip">正确率 <strong id="accRate">--</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- VIEW 1: METHOD GUIDE & INTERACTIVE WARMUP -->
+    <section id="view-method" class="view active">
+      <div class="hero-card">
+        <div class="hero-left">
+          <div class="eyebrow">为什么词汇量低也能拿 7~9 题（甚至满分）？</div>
+          <h2>四级仔细阅读不是考“全文翻译”，而是考<span class="accent-underline">定位 + 对象 + 态度 + 逻辑</span></h2>
+          <p class="hero-desc">
+            考场上一篇仔细阅读只有 10~15 分钟。遇到长难句和生词，硬翻译一定会超时又做错。
+            记住老师的核心原则：<strong>“多阅读（读对象、读态度、读逻辑），少理解（不脑补、不瞎翻）”</strong>，把 70% 的例子、数据、修饰语砍掉，只比对核心主干和选项。
+          </p>
+          <div class="hero-actions">
+            <button class="btn-primary" id="startFirstPassageBtn" type="button">直接开始带练 2025 第1篇（大熊猫） →</button>
+            <button class="btn-ghost" id="scrollToDrillBtn" type="button">先做4道心法热身小测 ↓</button>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="four-steps-box">
+            <h3>考场固定 4 步流水线</h3>
+            <ol class="step-list">
+              <li>
+                <span class="step-num">1</span>
+                <div>
+                  <strong>先扫 5 道题干（不看选项）</strong>
+                  <p>圈大写/人名/引号/长怪词，看题干问 <code>do what</code>、<code>Why</code> 还是观点，预判文章主题。</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num">2</span>
+                <div>
+                  <strong>题文同序 + 双条件精准定位</strong>
+                  <p>只出现一个词不算数，要题干里的对象和动作都对上才停下；卡壳时用下一题定位点“夹逼定界”。</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num">3</span>
+                <div>
+                  <strong>砍废话：留“对象·态度·逻辑”</strong>
+                  <p>跳过例子/数字/不问原因的<code>because</code>；紧盯情态动词、形容词正负号、转折词和句首<code>while</code>后半句。</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num">4</span>
+                <div>
+                  <strong>无情比对：排 3 个错比找 1 个对容易</strong>
+                  <p>防“原词连连看”：抓主语偷换、未然变已然、无中生有比较级，认出唯一同义替换。</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="rules-grid">
+        <article class="rule-card">
+          <div class="rule-badge badge-target">对象（谁发出动作）</div>
+          <h3>主干是谁，答案就找谁</h3>
+          <p>2025真题最爱把<strong>修饰语/定语从句</strong>里的动作安到主语头上，或者拿<strong>别人说的话</strong>冒充题干问的对象。</p>
+          <div class="mini-example">
+            <span class="ex-label">25.12 套1 真实陷阱</span>
+            <code>The specific proteins [that a drug is designed to modify] <strong>can react differently</strong>...</code>
+            <p class="ex-note">问 proteins 怎么了？括号里 modify/design 是 <b>drug</b> 的动作，protein 的动作只有 <b>can react</b>！</p>
+          </div>
+        </article>
+
+        <article class="rule-card">
+          <div class="rule-badge badge-attitude">态度（4个表态信号）</div>
+          <h3>情态 · 形容词 · 祈使 · 自问自答</h3>
+          <ul>
+            <li><strong>情态动词</strong>：<code>may / can / could / should / must / need</code>（作者在表态/委婉判断/提建议）。</li>
+            <li><strong>形容词正负号</strong>：不认识词义就看 <code>un-/in-/non-/de-/dis-/mis-</code> 猜好坏（<code>+</code> 或 <code>-</code>）。</li>
+            <li><strong>隐形否定</strong>：<code>few / little / rarely</code> ＝ <strong>几乎不（否定）</strong>！有 <code>a</code> 的 <code>a few/a little</code> 才是“有一点”。</li>
+            <li><strong>祈使句/自问自答</strong>：如 <code>Don't forget...</code> 直接发号施令。</li>
+          </ul>
+        </article>
+
+        <article class="rule-card">
+          <div class="rule-badge badge-contrast">逻辑（相同跳过 · 相反必看）</div>
+          <h3>转折到底看前还是看后？</h3>
+          <ul>
+            <li><strong>相同关系（略过）</strong>：<code>for example / such as</code>、花多少钱/百分比数字、专家引用（仅作论据，例证题除外）。</li>
+            <li><strong>句首 <code>While..., ...</code></strong>：90%译成<strong>“尽管”</strong>，逗号后自己补<strong>“但是”</strong>，重点在后半句！</li>
+            <li><strong><code>but / however</code> 铁律</strong>：题干问<strong>转折前的对象</strong>做了啥 → 坚决不看转折后；题干问<strong>观点/新发现/现在</strong> → 重点看转折后！</li>
+          </ul>
+        </article>
+      </div>
+
+      <section class="warmup-section" id="warmupSection">
+        <div class="section-head">
+          <div>
+            <h2>热身小测：4道题秒懂“2025四级最容易掉的坑”</h2>
+            <p>点选答案，立刻看「初中词汇邪修思路」怎么一秒避坑</p>
+          </div>
+          <button class="btn-ghost btn-sm" id="resetWarmupBtn" type="button">重置热身题</button>
+        </div>
+        <div class="warmup-grid" id="warmupGrid"></div>
+      </section>
+    </section>
+
+    <!-- VIEW 2: 2025 PASSAGE WORKBENCH -->
+    <section id="view-practice" class="view">
+      <!-- Set & Passage Selector -->
+      <div class="passage-toolbar">
+        <div class="passage-selector" id="passageSelector"></div>
+        <div class="mode-controls">
+          <div class="mode-switch" title="切换做题模式">
+            <button class="mode-btn active" data-mode="guided" type="button">🎓 老师手把手带练</button>
+            <button class="mode-btn" data-mode="blind" type="button">⏱️ 盲刷自测（刻意练习）</button>
+          </div>
+          <label class="knife-toggle" id="knifeToggleWrap">
+            <input type="checkbox" id="knifeToggle" />
+            <span class="knife-slider"></span>
+            <span class="knife-label">✂️ 砍掉废话（初中词汇视角）</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Legend bar -->
+      <div class="legend-bar" id="legendBar">
+        <span class="legend-title">标记图例：</span>
+        <span class="lg-item lg-target">定位与对象</span>
+        <span class="lg-item lg-attitude">态度/情态/隐形否定</span>
+        <span class="lg-item lg-contrast">转折/句首while/新旧对比</span>
+        <span class="lg-item lg-match">答案核心依据</span>
+        <span class="lg-item lg-noise">例子/数字/修饰废话（开启砍废话即灰化）</span>
+        <div class="timer-box" id="timerBox">
+          <span>用时 <strong id="timerDisplay">00:00</strong></span>
+          <button class="btn-tiny" id="timerToggleBtn" type="button">开始计时</button>
+        </div>
+      </div>
+
+      <!-- Full Passage Split Workbench OR 25.12 Set1/2 Drill View -->
+      <div class="workbench" id="workbench">
+        <!-- Left: Passage -->
+        <article class="passage-pane" id="passagePane">
+          <div class="passage-header">
+            <div>
+              <span class="passage-tag" id="passageTag"></span>
+              <h2 id="passageTitle"></h2>
+              <p class="passage-meta" id="passageMeta"></p>
+            </div>
+            <button class="btn-ghost btn-sm" id="toggleAllTransBtn" type="button">显示/隐藏逐段参考大意</button>
+          </div>
+
+          <div class="passage-strategy-banner" id="passageStrategyBanner"></div>
+
+          <div class="passage-body" id="passageBody"></div>
+
+          <!-- Per-passage Vocab Cheat Sheet -->
+          <div class="passage-vocab-box" id="passageVocabBox"></div>
+        </article>
+
+        <!-- Right: Question & 4-Step Scaffold -->
+        <aside class="question-pane" id="questionPane">
+          <div class="q-nav" id="qNav"></div>
+          <div class="q-card" id="qCard"></div>
+        </aside>
+      </div>
+
+      <!-- Special View for 25.12 Set 1 & Set 2 Core Excerpt Drills -->
+      <div class="special-set-pane hidden" id="specialSetPane"></div>
+    </section>
+
+    <!-- VIEW 3: HIGH-FREQ SIGNAL WORDS & PARAPHRASES -->
+    <section id="view-vocab" class="view">
+      <div class="vocab-header">
+        <div>
+          <h2>2025真题“最小必背词库”（不背整本四级词汇书）</h2>
+          <p>UP主原话：原文生词能靠逻辑绕，但<strong>选项里的词</strong>和<strong>逻辑信号词</strong>是基本盘。点击英文可遮罩自测中文。</p>
+        </div>
+        <div class="vocab-filters">
+          <button class="filter-chip active" data-vcat="all" type="button">全部</button>
+          <button class="filter-chip" data-vcat="signal" type="button">转折与逻辑信号词</button>
+          <button class="filter-chip" data-vcat="neg" type="button">隐形否定与词缀</button>
+          <button class="filter-chip" data-vcat="paraphrase" type="button">2025真题同义替换对</button>
+          <button class="btn-ghost btn-sm" id="toggleMaskBtn" type="button">👁️ 遮罩中文自测</button>
+        </div>
+      </div>
+      <div class="vocab-grid" id="vocabGrid"></div>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
