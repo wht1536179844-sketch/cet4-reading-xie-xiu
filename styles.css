@@ -1624,3 +1624,138 @@ code {
   font-size: 13.5px;
   color: var(--ink);
 }
+
+/* =========================================================
+   画圈重点词（点击弹出中文释义气泡）
+   ========================================================= */
+.circle-hint-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0 6px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.lg-circle-key {
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #fb923c;
+}
+
+.lg-circle-core {
+  background: #eef2ff;
+  color: #4338ca;
+  border: 1px dashed #6366f1;
+}
+
+.vocab-circle {
+  display: inline;
+  padding: 0 6px;
+  margin: 0 1px;
+  border-radius: 999px;
+  border: 1.6px dashed #4f46e5;
+  background: rgba(238, 242, 255, 0.78);
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.14s ease;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.vocab-circle:hover {
+  background: #e0e7ff;
+  border-style: solid;
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.16);
+}
+
+.vocab-circle.is-key {
+  border: 1.8px solid #ea580c;
+  background: rgba(255, 247, 237, 0.9);
+}
+
+.vocab-circle.is-key:hover {
+  background: #ffedd5;
+  box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.18);
+}
+
+.vocab-circle.mastered {
+  border: 1.4px solid #10b981;
+  background: rgba(236, 253, 245, 0.8);
+  color: #065f46;
+}
+
+.word-popover {
+  position: fixed;
+  z-index: 120;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 13px 15px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18);
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.wp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.wp-word {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.wp-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.wp-badge.key {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.wp-badge.core {
+  background: #e0e7ff;
+  color: #4338ca;
+}
+
+.wp-zh {
+  margin: 0 0 6px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.wp-tip {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  line-height: 1.5;
+  background: var(--surface-soft);
+  padding: 7px 9px;
+  border-radius: 8px;
+}
+
+.wp-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}

@@ -1,6 +1,9 @@
 (() => {
   const DATA = window.CET4_DATA;
+  const CORE_DICT = window.CET4_CORE_DICT || {};
+  const EXTRA_BASIC = window.CET4_EXTRA_BASIC || [];
   const STORAGE_KEY = "cet4_xiexiu_2025_progress_v1";
+  const MASTERED_KEY = "cet4_xiexiu_mastered_words_v1";
 
   const state = {
     view: "practice",
@@ -10,6 +13,7 @@
     specialView: false,
     qIndex: 0,
     mode: "sim", // "sim" | "blind" | "guided"
+    circleVocab: true,
     maskUnknown: true,
     locateChallenge: false,
     focusOnlyPara: false,
@@ -26,6 +30,7 @@
     blindSubmitted: {}, // passageId -> boolean
     vocabUnlocked: {}, // passageId -> boolean
     peekedWords: {}, // lowercase word -> boolean
+    masteredWords: loadMasteredWords(), // lowercase word/phrase -> boolean
     answers: loadAnswers(), // `${passageId}_${num}` -> { choice, correct }
     warmupPicked: {}, // id -> key
     vocabMode: "quiz", // "quiz" | "cards"
@@ -73,7 +78,70 @@
     "vacation valley valuable value variety various vegetable vehicle very victory video view village violin visit visitor voice volleyball volume vote " +
     "wait waiter wake walk wall wallet want war warm warn wash waste watch water watermelon wave way we weak wealth wear weather wedding wednesday week weekend weigh weight welcome well west western wet whale what whatever wheat wheel when whenever where wherever whether which while whisper white who whoever whole whom whose why wide widely wife wild will willing win wind window windy wine wing winner winter wipe wire wise wish with within without wolf woman women wonder wonderful wood wooden wool word work worker world worry worse worst worth would wound write writer wrong " +
     "yard year yellow yes yesterday yet you young your yours yourself yourselves zero zoo"
-  ).split(/\s+/));
+  ).split(/\s+/).concat(EXTRA_BASIC));
+
+  function lookupCoreWord(raw) {
+    const w = raw.toLowerCase().replace(/^'+|'+$/g, "");
+    if (!w || w.length <= 2) return null;
+    if (CORE_DICT[w]) return { key: w, ...CORE_DICT[w] };
+    const candidates = [
+      w.replace(/ies$/, "y"),
+      w.replace(/ied$/, "y"),
+      w.replace(/es$/, ""),
+      w.replace(/s$/, ""),
+      w.replace(/ed$/, ""),
+      w.replace(/ed$/, "e"),
+      w.replace(/ing$/, ""),
+      w.replace(/ing$/, "e"),
+      w.replace(/ly$/, ""),
+      w.replace(/er$/, ""),
+      w.replace(/est$/, ""),
+    ];
+    for (const c of candidates) {
+      if (c.length >= 3 && CORE_DICT[c]) return { key: c, ...CORE_DICT[c] };
+    }
+    return null;
+  }
+
+  // 把本篇 p.vocab 拆解成可在原文/选项中精确匹配画圈的考点词或短语
+  function getPassageKeyEntries(passage) {
+    if (!passage || !passage.vocab) return [];
+    const entries = [];
+    for (const v of passage.vocab) {
+      const parts = v.en
+        .split(/\s*[=→↔\/]\s*|\s*\([^)]*\)/)
+        .map((s) => s.replace(/\.\.\./g, " ").replace(/\s+/g, " ").trim())
+        .filter((s) => /^[A-Za-z][A-Za-z\s\-']{2,}$/.test(s));
+      for (const phrase of parts) {
+        entries.push({
+          phrase,
+          lower: phrase.toLowerCase(),
+          isMulti: /\s/.test(phrase) || phrase.includes("-"),
+          zh: v.zh,
+          tip: `本篇考点替换：${v.en}`,
+        });
+      }
+    }
+    // 长的短语优先匹配
+    entries.sort((a, b) => b.lower.length - a.lower.length);
+    return entries;
+  }
+
+  function loadMasteredWords() {
+    try {
+      return JSON.parse(localStorage.getItem(MASTERED_KEY) || "{}");
+    } catch {
+      return {};
+    }
+  }
+
+  function saveMasteredWords() {
+    try {
+      localStorage.setItem(MASTERED_KEY, JSON.stringify(state.masteredWords));
+    } catch {
+      // ignore
+    }
+  }
 
   function isBasicWord(raw, stemWordSet) {
     const w = raw.toLowerCase().replace(/^'+|'+$/g, "");
@@ -132,19 +200,80 @@
       .replace(/"/g, "&quot;");
   }
 
-  function escWithMask(text, maskUnknown, stemWordSet) {
-    if (!maskUnknown) return escHtml(text);
+  function escWordsOnly(text, maskUnknown, stemWordSet, circleVocab, singleKeyMap) {
+    if (!maskUnknown && !circleVocab) return escHtml(text);
     return String(text).replace(/[A-Za-z]+(?:'[A-Za-z]+)?/g, (word) => {
-      if (isBasicWord(word, stemWordSet)) return escHtml(word);
       const low = word.toLowerCase();
+      if (circleVocab) {
+        if (singleKeyMap && singleKeyMap.has(low)) {
+          const item = singleKeyMap.get(low);
+          const mastered = state.masteredWords[low] ? " mastered" : "";
+          return `<span class="vocab-circle is-key${mastered}" data-vword="${escHtml(low)}" data-vdisplay="${escHtml(word)}" data-vzh="${escHtml(item.zh)}" data-vtip="${escHtml(item.tip)}" data-vkind="key" title="点击查看释义与考点">${escHtml(word)}</span>`;
+        }
+        const dictHit = lookupCoreWord(word);
+        if (dictHit) {
+          const mastered = state.masteredWords[dictHit.key] ? " mastered" : "";
+          return `<span class="vocab-circle${mastered}" data-vword="${escHtml(dictHit.key)}" data-vdisplay="${escHtml(word)}" data-vzh="${escHtml(dictHit.zh)}" data-vtip="${escHtml(dictHit.tip)}" data-vkind="core" title="点击查看中文与用法">${escHtml(word)}</span>`;
+        }
+      }
+      if (isBasicWord(word, stemWordSet)) return escHtml(word);
+      if (!maskUnknown) return escHtml(word);
       const peeked = state.peekedWords[low] ? " peeked" : "";
-      return `<span class="unk-word${peeked}" data-word="${escHtml(low)}" title="超纲/生词（点击偷看原词）">${escHtml(word)}</span>`;
+      return `<span class="unk-word${peeked}" data-word="${escHtml(low)}" title="偏门生词（点击偷看原词）">${escHtml(word)}</span>`;
     });
   }
 
+  function escWithMask(text, maskUnknown, stemWordSet, circleOpts) {
+    const circleVocab = Boolean(circleOpts && circleOpts.circleVocab);
+    const multiEntries = (circleOpts && circleOpts.multiEntries) || [];
+    const singleKeyMap = (circleOpts && circleOpts.singleKeyMap) || null;
+
+    if (!circleVocab || !multiEntries.length) {
+      return escWordsOnly(text, maskUnknown, stemWordSet, circleVocab, singleKeyMap);
+    }
+
+    const lowerText = String(text).toLowerCase();
+    const matches = [];
+    for (const entry of multiEntries) {
+      let from = 0;
+      while (true) {
+        const idx = lowerText.indexOf(entry.lower, from);
+        if (idx === -1) break;
+        const end = idx + entry.lower.length;
+        const beforeOk = idx === 0 || !/[a-z]/i.test(lowerText[idx - 1]);
+        const afterOk = end >= lowerText.length || !/[a-z]/i.test(lowerText[end]);
+        if (beforeOk && afterOk && !matches.some((m) => !(end <= m.start || idx >= m.end))) {
+          matches.push({ start: idx, end, entry });
+        }
+        from = idx + entry.lower.length;
+      }
+    }
+
+    if (!matches.length) {
+      return escWordsOnly(text, maskUnknown, stemWordSet, circleVocab, singleKeyMap);
+    }
+
+    matches.sort((a, b) => a.start - b.start);
+    let out = "";
+    let cursor = 0;
+    for (const m of matches) {
+      if (m.start > cursor) {
+        out += escWordsOnly(text.slice(cursor, m.start), maskUnknown, stemWordSet, circleVocab, singleKeyMap);
+      }
+      const rawSlice = text.slice(m.start, m.end);
+      const mastered = state.masteredWords[m.entry.lower] ? " mastered" : "";
+      out += `<span class="vocab-circle is-key${mastered}" data-vword="${escHtml(m.entry.lower)}" data-vdisplay="${escHtml(rawSlice)}" data-vzh="${escHtml(m.entry.zh)}" data-vtip="${escHtml(m.entry.tip)}" data-vkind="key" title="本篇考点词（点击查看释义）">${escHtml(rawSlice)}</span>`;
+      cursor = m.end;
+    }
+    if (cursor < text.length) {
+      out += escWordsOnly(text.slice(cursor), maskUnknown, stemWordSet, circleVocab, singleKeyMap);
+    }
+    return out;
+  }
+
   // Highlight non-overlapping segments cleanly inside paragraph text
-  function renderMarkedText(text, marks, activeLocatePhrase, showMarks, maskUnknown, stemWordSet) {
-    if (!showMarks) return escWithMask(text, maskUnknown, stemWordSet);
+  function renderMarkedText(text, marks, activeLocatePhrase, showMarks, maskUnknown, stemWordSet, circleOpts) {
+    if (!showMarks) return escWithMask(text, maskUnknown, stemWordSet, circleOpts);
 
     const ranges = [];
     const clsMap = {
@@ -176,26 +305,26 @@
     let cursor = 0;
     for (const r of ranges) {
       if (r.start > cursor) {
-        out += wrapLocate(text.slice(cursor, r.start), activeLocatePhrase, maskUnknown, stemWordSet);
+        out += wrapLocate(text.slice(cursor, r.start), activeLocatePhrase, maskUnknown, stemWordSet, circleOpts);
       }
       const slice = text.slice(r.start, r.end);
-      out += `<span class="${r.cls}">${wrapLocate(slice, activeLocatePhrase, maskUnknown, stemWordSet)}</span>`;
+      out += `<span class="${r.cls}">${wrapLocate(slice, activeLocatePhrase, maskUnknown, stemWordSet, circleOpts)}</span>`;
       cursor = r.end;
     }
     if (cursor < text.length) {
-      out += wrapLocate(text.slice(cursor), activeLocatePhrase, maskUnknown, stemWordSet);
+      out += wrapLocate(text.slice(cursor), activeLocatePhrase, maskUnknown, stemWordSet, circleOpts);
     }
     return out;
   }
 
-  function wrapLocate(chunk, locatePhrase, maskUnknown, stemWordSet) {
-    if (!locatePhrase) return escWithMask(chunk, maskUnknown, stemWordSet);
+  function wrapLocate(chunk, locatePhrase, maskUnknown, stemWordSet, circleOpts) {
+    if (!locatePhrase) return escWithMask(chunk, maskUnknown, stemWordSet, circleOpts);
     const idx = chunk.indexOf(locatePhrase);
-    if (idx === -1) return escWithMask(chunk, maskUnknown, stemWordSet);
+    if (idx === -1) return escWithMask(chunk, maskUnknown, stemWordSet, circleOpts);
     return (
-      escWithMask(chunk.slice(0, idx), maskUnknown, stemWordSet) +
-      `<span class="hl-active-loc">${escWithMask(locatePhrase, maskUnknown, stemWordSet)}</span>` +
-      escWithMask(chunk.slice(idx + locatePhrase.length), maskUnknown, stemWordSet)
+      escWithMask(chunk.slice(0, idx), maskUnknown, stemWordSet, circleOpts) +
+      `<span class="hl-active-loc">${escWithMask(locatePhrase, maskUnknown, stemWordSet, circleOpts)}</span>` +
+      escWithMask(chunk.slice(idx + locatePhrase.length), maskUnknown, stemWordSet, circleOpts)
     );
   }
 
@@ -445,6 +574,10 @@
     if (unkEl) unkEl.checked = state.maskUnknown;
     document.getElementById("unkMaskToggleWrap")?.classList.toggle("hidden", isBlind);
 
+    const cirEl = document.getElementById("circleVocabToggle");
+    if (cirEl) cirEl.checked = state.circleVocab;
+    document.getElementById("circleVocabWrap")?.classList.toggle("hidden", isBlind);
+
     const locChEl = document.getElementById("locateChallengeToggle");
     if (locChEl) locChEl.checked = state.locateChallenge;
     document.getElementById("locateChallengeWrap")?.classList.toggle("hidden", !isSim);
@@ -469,7 +602,17 @@
     const paraLocated = !isSim || !state.locateChallenge || Boolean(rec) || Boolean(state.foundParaForQ[qKey]) || state.simRevealLocate;
     const showMarks = isGuided || (isBlind && isBlindSubmitted) || (isSim && (Boolean(rec) || state.simRevealLocate || state.simRevealHow || state.knifeOn));
     const useUnknownMask = !isBlind && state.maskUnknown;
+    const useCircleVocab = !hideHints && state.circleVocab;
     const stemWordSet = getStemWordSet(q.stem);
+
+    const keyEntries = getPassageKeyEntries(p);
+    const multiEntries = keyEntries.filter((e) => e.isMulti);
+    const singleKeyMap = new Map();
+    for (const e of keyEntries) {
+      if (!e.isMulti && !singleKeyMap.has(e.lower)) singleKeyMap.set(e.lower, e);
+    }
+    const circleOpts = { circleVocab: useCircleVocab, multiEntries, singleKeyMap };
+
     bodyEl.className = "passage-body" + (hideHints ? " blind-mode" : state.knifeOn ? " knife-on" : "");
 
     const activeParaId = hideHints || !paraLocated ? null : q.locatePara;
@@ -495,7 +638,8 @@
             focused ? activeLocPhrase : null,
             showMarks,
             useUnknownMask,
-            stemWordSet
+            stemWordSet,
+            circleOpts
           );
           const focusBadge =
             focused && !hideHints
@@ -510,12 +654,29 @@
         })
         .join("");
 
+    // 统计并提示本篇画圈重点词
+    const circleHintBar = document.getElementById("circleHintBar");
+    if (circleHintBar) {
+      if (!useCircleVocab) {
+        circleHintBar.classList.add("hidden");
+      } else {
+        const circledEls = [...bodyEl.querySelectorAll(".vocab-circle")];
+        const uniqueKeys = new Set(circledEls.map((el) => el.dataset.vword));
+        const masteredCnt = [...uniqueKeys].filter((k) => state.masteredWords[k]).length;
+        circleHintBar.classList.remove("hidden");
+        circleHintBar.innerHTML = `
+          <span>⭕ 已为你圈出 <strong>${uniqueKeys.size}</strong> 个需要掌握的词/短语（橙圈=本篇考点，蓝圈=四级核心，<b>点击即可看中文</b>）</span>
+          <span>已记住 <strong>${masteredCnt}/${uniqueKeys.size}</strong></span>
+        `;
+      }
+    }
+
     // 自己找段落模式：点击段落判定是否为当前题对应段落
     if (isSim && state.locateChallenge && !paraLocated) {
       const targetIdx = p.paragraphs.findIndex((x) => x.id === q.locatePara);
       bodyEl.querySelectorAll(".para-block").forEach((block) => {
         block.addEventListener("click", (e) => {
-          if (e.target.closest(".unk-word")) return;
+          if (e.target.closest(".unk-word") || e.target.closest(".vocab-circle")) return;
           const clickedId = block.dataset.paraid;
           const clickedIdx = Number(block.dataset.paraidx);
           if (clickedId === q.locatePara) {
@@ -549,6 +710,9 @@
         el.classList.toggle("peeked", state.peekedWords[w]);
       });
     });
+
+    // 点击画圈重点词弹出中文释义
+    bindCircleWordClicks(bodyEl);
 
     // Passage Vocab：仅在全部解析模式、本篇全部做完、或手动解锁后显示，避免一上来把词汇直接发出来
     const vBox = document.getElementById("passageVocabBox");
@@ -676,7 +840,7 @@
           <div class="${cls}" data-opt="${letter}">
             <div class="opt-top">
               <span class="opt-letter">${letter}</span>
-              <span>${escHtml(opt.text)}</span>
+              <span>${escWithMask(opt.text, false, null, circleOpts)}</span>
             </div>
             ${
               showVerdicts
@@ -749,6 +913,8 @@
     `;
 
     // Bind QCard events
+    bindCircleWordClicks(qCard);
+
     qCard.querySelectorAll(".unk-word").forEach((el) => {
       el.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -803,7 +969,8 @@
     }
 
     qCard.querySelectorAll(".opt-card").forEach((card) => {
-      card.addEventListener("click", () => {
+      card.addEventListener("click", (e) => {
+        if (e.target.closest(".vocab-circle")) return;
         const choice = card.dataset.opt;
         state.answers[`${p.id}_${q.num}`] = {
           choice,
@@ -1050,6 +1217,95 @@
     });
   }
 
+  // 画圈重点词：点击弹出中文释义气泡（不剧透整张表）
+  function closeWordPopover() {
+    const pop = document.getElementById("wordPopover");
+    if (pop) pop.classList.add("hidden");
+  }
+
+  function speakWord(text) {
+    try {
+      if (!window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 0.92;
+      window.speechSynthesis.speak(u);
+    } catch {
+      // ignore speech errors
+    }
+  }
+
+  function openWordPopover(targetEl) {
+    const pop = document.getElementById("wordPopover");
+    if (!pop || !targetEl) return;
+
+    const vword = targetEl.dataset.vword || "";
+    const vdisplay = targetEl.dataset.vdisplay || vword;
+    const vzh = targetEl.dataset.vzh || "";
+    const vtip = targetEl.dataset.vtip || "";
+    const vkind = targetEl.dataset.vkind || "core";
+    const mastered = Boolean(state.masteredWords[vword]);
+
+    pop.innerHTML = `
+      <div class="wp-head">
+        <span class="wp-word">${escHtml(vdisplay)}</span>
+        <span class="wp-badge ${vkind === "key" ? "key" : "core"}">${vkind === "key" ? "📌 本篇考点" : "⭕ 四级必背"}</span>
+      </div>
+      <p class="wp-zh">${escHtml(vzh)}</p>
+      ${vtip ? `<p class="wp-tip">${escHtml(vtip)}</p>` : ""}
+      <div class="wp-actions">
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-tiny" id="wpSpeakBtn">🔊 读音</button>
+          <button type="button" class="btn-tiny" id="wpMasterBtn">${mastered ? "↩️ 取消已记" : "✅ 我记住了"}</button>
+        </div>
+        <button type="button" class="btn-tiny" id="wpCloseBtn">关闭</button>
+      </div>
+    `;
+
+    pop.classList.remove("hidden");
+
+    const rect = targetEl.getBoundingClientRect();
+    const popW = Math.min(300, window.innerWidth - 24);
+    const popH = pop.offsetHeight || 160;
+    let left = rect.left + rect.width / 2 - popW / 2;
+    left = Math.max(12, Math.min(left, window.innerWidth - popW - 12));
+    let top = rect.bottom + 8;
+    if (top + popH > window.innerHeight - 12) {
+      top = Math.max(12, rect.top - popH - 8);
+    }
+    pop.style.left = `${Math.round(left)}px`;
+    pop.style.top = `${Math.round(top)}px`;
+
+    document.getElementById("wpSpeakBtn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      speakWord(vdisplay);
+    });
+
+    document.getElementById("wpMasterBtn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.masteredWords[vword] = !state.masteredWords[vword];
+      saveMasteredWords();
+      closeWordPopover();
+      renderPractice();
+    });
+
+    document.getElementById("wpCloseBtn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeWordPopover();
+    });
+  }
+
+  function bindCircleWordClicks(container) {
+    if (!container) return;
+    container.querySelectorAll(".vocab-circle").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openWordPopover(el);
+      });
+    });
+  }
+
   // Timer
   function toggleTimer() {
     const btn = document.getElementById("timerToggleBtn");
@@ -1164,6 +1420,12 @@
       });
     });
 
+    document.getElementById("circleVocabToggle")?.addEventListener("change", (e) => {
+      state.circleVocab = e.target.checked;
+      closeWordPopover();
+      renderPractice();
+    });
+
     document.getElementById("unkMaskToggle")?.addEventListener("change", (e) => {
       state.maskUnknown = e.target.checked;
       renderPractice();
@@ -1237,6 +1499,18 @@
       e.target.textContent = state.maskZh ? "👁️ 取消遮罩" : "👁️ 遮罩中文自测";
       renderVocab();
     });
+
+    if (typeof document.addEventListener === "function") {
+      document.addEventListener("click", (e) => {
+        const pop = document.getElementById("wordPopover");
+        if (!pop || pop.classList.contains("hidden")) return;
+        if (pop.contains(e.target) || e.target.closest?.(".vocab-circle")) return;
+        closeWordPopover();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeWordPopover();
+      });
+    }
 
     updateGlobalStats();
     renderWarmup();

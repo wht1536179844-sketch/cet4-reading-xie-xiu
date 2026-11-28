@@ -182,7 +182,12 @@
             <button class="mode-btn" data-mode="blind" type="button">⏱️ 盲刷</button>
             <button class="mode-btn" data-mode="guided" type="button">🎓 全解析</button>
           </div>
-          <label class="knife-toggle" id="unkMaskToggleWrap" title="把四级以上生词模糊打码，只留初中基础词和逻辑词，点击生词可偷看">
+          <label class="knife-toggle" id="circleVocabWrap" title="把文章和选项里需要掌握的四级核心词与考点替换词画圈标出，点击就能看中文释义">
+            <input type="checkbox" id="circleVocabToggle" checked />
+            <span class="knife-slider"></span>
+            <span class="knife-label">⭕ 画圈重点词</span>
+          </label>
+          <label class="knife-toggle" id="unkMaskToggleWrap" title="把偏门生词模糊打码，只留初中词和画圈重点词，点击模糊词可偷看">
             <input type="checkbox" id="unkMaskToggle" checked />
             <span class="knife-slider"></span>
             <span class="knife-label">😵 生词打码</span>
@@ -234,12 +239,16 @@
           </div>
 
           <div class="legend-bar hidden" id="legendBar">
+            <span class="lg-item lg-circle-key">⭕ 橙圈：本篇考点词（点击看）</span>
+            <span class="lg-item lg-circle-core">⭕ 蓝圈：四级必背词（点击看）</span>
             <span class="lg-item lg-target">定位与对象</span>
             <span class="lg-item lg-attitude">态度/情态/隐形否定</span>
             <span class="lg-item lg-contrast">转折/while/对比</span>
             <span class="lg-item lg-match">答案核心依据</span>
             <span class="lg-item lg-noise">修饰废话</span>
           </div>
+
+          <div class="circle-hint-bar" id="circleHintBar"></div>
 
           <div class="passage-strategy-banner" id="passageStrategyBanner"></div>
 
@@ -284,7 +293,10 @@
     </section>
   </main>
 
+  <div id="wordPopover" class="word-popover hidden" role="dialog" aria-live="polite"></div>
+
   <script src="data.js"></script>
+  <script src="vocab_dict.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
