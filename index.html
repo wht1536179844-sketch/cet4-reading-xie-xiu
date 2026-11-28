@@ -3,26 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>初中词汇 · 2025四级仔细阅读带练工作台（对象·态度·逻辑）</title>
+  <title>初中词汇 · 2025–2026四级仔细阅读带练工作台（对象·态度·逻辑）</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <span class="brand-badge">CET-4 2025</span>
+        <span class="brand-badge">CET-4 25–26</span>
         <div>
           <h1>初中词汇 · 四级仔细阅读带练工坊</h1>
-          <p class="brand-sub">基于「对象 · 态度 · 逻辑」不翻译做题法 · 专治词汇量低读不懂全文</p>
+          <p class="brand-sub">基于「对象 · 态度 · 逻辑 + 五步之内必有解药」不翻译做题法</p>
         </div>
       </div>
       <nav class="nav-tabs" role="tablist">
         <button class="nav-tab active" data-view="method" type="button">1. 5分钟心法导学</button>
-        <button class="nav-tab" data-view="practice" type="button">2. 2025真题带练 <span class="tab-pill">12篇全覆盖</span></button>
+        <button class="nav-tab" data-view="practice" type="button">2. 25–26真题带练 <span class="tab-pill" id="passageCountPill">14篇</span></button>
         <button class="nav-tab" data-view="vocab" type="button">3. 信号词与替换词库</button>
       </nav>
       <div class="topbar-stats" id="globalStats">
-        <span class="stat-chip">已练 <strong id="doneCount">0</strong>/40 题</span>
+        <span class="stat-chip">已练 <strong id="doneCount">0</strong>/<span id="totalQCount">50</span> 题</span>
         <span class="stat-chip">正确率 <strong id="accRate">--</strong></span>
       </div>
     </div>
@@ -40,8 +40,8 @@
             记住老师的核心原则：<strong>“多阅读（读对象、读态度、读逻辑），少理解（不脑补、不瞎翻）”</strong>，把 70% 的例子、数据、修饰语砍掉，只比对核心主干和选项。
           </p>
           <div class="hero-actions">
-            <button class="btn-primary" id="startFirstPassageBtn" type="button">直接开始带练 2025 第1篇（大熊猫） →</button>
-            <button class="btn-ghost" id="scrollToDrillBtn" type="button">先做4道心法热身小测 ↓</button>
+            <button class="btn-primary" id="startFirstPassageBtn" type="button">直接开始带练 2026.06 第1篇（有机食品） →</button>
+            <button class="btn-ghost" id="scrollToDrillBtn" type="button">先做6道心法热身小测 ↓</button>
           </div>
         </div>
         <div class="hero-right">
@@ -115,11 +115,42 @@
         </article>
       </div>
 
+      <section class="video-method-box">
+        <div class="section-head" style="margin-bottom:14px;">
+          <div>
+            <h2>2026视频实战补完：裸考 192 分“五步之内必有解药”心法</h2>
+            <p>融合初天曦 2026.06 仔细阅读实操思路：哪怕整段生词看不懂，也能稳拿阅读 170–190+</p>
+          </div>
+        </div>
+        <div class="video-tips-grid">
+          <div class="vtip-card">
+            <span class="vtip-num">01</span>
+            <h4>五步之内必有解药，别往后多看</h4>
+            <p>定位到题干关键词后，答案就在<strong>当前句或前后 1–2 句内</strong>。看得越多越容易被后文长难句和干扰项绕进去，看到 <code>no big difference</code> / <code>fear</code> 等核心词立刻收手选答案。</p>
+          </div>
+          <div class="vtip-card">
+            <span class="vtip-num">02</span>
+            <h4>基础词定基调 + 生活常识代入</h4>
+            <p>不认识高级词没关系，抓紧 <code>best / better / wallet / fear / positive</code> 等初高中基础词定好正负基调，再把自己代入生活情境（如“别人夸我只是运气好”），秒破二卷迷惑项。</p>
+          </div>
+          <div class="vtip-card">
+            <span class="vtip-num">03</span>
+            <h4>原文没提就别选 · 盯紧主语是谁</h4>
+            <p>二卷最爱设“主语偷换”坑：分清是<strong>研究者在给积极反馈</strong>，还是<strong>被试者自己自我怀疑</strong>；定位句附近没提“健康/科技/地下水”，选项直接砍掉。</p>
+          </div>
+          <div class="vtip-card">
+            <span class="vtip-num">04</span>
+            <h4>考场战略舍弃：保 170+ 冲 190</h4>
+            <p>遇到二卷 1–2 道硬骨头，排除明显错项后果断二选一；<strong>选词填空（15选10）</strong>性价比极低，可直接全蒙同一个选项，把全部精力留给仔细阅读！</p>
+          </div>
+        </div>
+      </section>
+
       <section class="warmup-section" id="warmupSection">
         <div class="section-head">
           <div>
-            <h2>热身小测：4道题秒懂“2025四级最容易掉的坑”</h2>
-            <p>点选答案，立刻看「初中词汇邪修思路」怎么一秒避坑</p>
+            <h2>热身小测：6道题秒懂“2025–2026四级最容易掉的坑”</h2>
+            <p>点选答案，立刻看「初中词汇 + 五步解药思路」怎么一秒避坑</p>
           </div>
           <button class="btn-ghost btn-sm" id="resetWarmupBtn" type="button">重置热身题</button>
         </div>
@@ -127,9 +158,15 @@
       </section>
     </section>
 
-    <!-- VIEW 2: 2025 PASSAGE WORKBENCH -->
+    <!-- VIEW 2: 2025-2026 PASSAGE WORKBENCH -->
     <section id="view-practice" class="view">
-      <!-- Set & Passage Selector -->
+      <!-- Year Filter + Set & Passage Selector -->
+      <div class="year-filter-bar" id="yearFilterBar">
+        <span class="yf-label">真题年份：</span>
+        <button class="yf-chip active" data-year="all" type="button">全部真题</button>
+        <button class="yf-chip" data-year="2026" type="button">🆕 2026.06 真题</button>
+        <button class="yf-chip" data-year="2025" type="button">2025 真题</button>
+      </div>
       <div class="passage-toolbar">
         <div class="passage-selector" id="passageSelector"></div>
         <div class="mode-controls">
@@ -195,14 +232,14 @@
     <section id="view-vocab" class="view">
       <div class="vocab-header">
         <div>
-          <h2>2025真题“最小必背词库”（不背整本四级词汇书）</h2>
-          <p>UP主原话：原文生词能靠逻辑绕，但<strong>选项里的词</strong>和<strong>逻辑信号词</strong>是基本盘。点击英文可遮罩自测中文。</p>
+          <h2>2025–2026真题“最小必背词库”（不背整本四级词汇书）</h2>
+          <p>UP主原话：原文生词能靠逻辑和基础词绕，但<strong>选项里的词</strong>和<strong>逻辑信号词</strong>是基本盘。点击英文可遮罩自测中文。</p>
         </div>
         <div class="vocab-filters">
           <button class="filter-chip active" data-vcat="all" type="button">全部</button>
           <button class="filter-chip" data-vcat="signal" type="button">转折与逻辑信号词</button>
           <button class="filter-chip" data-vcat="neg" type="button">隐形否定与词缀</button>
-          <button class="filter-chip" data-vcat="paraphrase" type="button">2025真题同义替换对</button>
+          <button class="filter-chip" data-vcat="paraphrase" type="button">25–26真题同义替换对</button>
           <button class="btn-ghost btn-sm" id="toggleMaskBtn" type="button">👁️ 遮罩中文自测</button>
         </div>
       </div>

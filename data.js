@@ -44,10 +44,437 @@ window.CET4_DATA = {
         { k: "B", text: "can react differently（做出不同反应）", ok: true }
       ],
       explain: "这就是 UP 主强调“语法至少学20分钟定语从句”的原因！名词 proteins 后面紧跟了一个修饰语 [that a drug is designed to modify]，里面的 design 和 modify 都是“药（drug）”的动作，不是 proteins 的！抽掉括号看主干：proteins can react differently。"
+    },
+    {
+      id: "w5",
+      tag: "2026视频心法 · 五步之内必有解药",
+      quote: "Organic products don't necessarily have fewer pesticides—in fact, they may have more. There is also no big difference between organic and non-organic products from a food-safety perspective.",
+      question: "（26.06 套1 P1 48题）问：What does the passage say about organic and non-organic products as far as food safety is concerned？看到定位句后还要往后看杀虫剂细节吗？",
+      options: [
+        { k: "A", text: "要继续往后读两段，比较天然杀虫剂和化学杀虫剂的数量", ok: false },
+        { k: "B", text: "立刻收手！定位句已直白说出 no big difference，直接选“无实质差异”", ok: true }
+      ],
+      explain: "视频原话核心铁律：“五步之内必有解药，千万别往后多看！”一旦定位到 food-safety perspective，前面那句刚好写着 no big difference（没有大差别），直接对应选项 no substantial difference，多看必掉坑！"
+    },
+    {
+      id: "w6",
+      tag: "2026视频心法 · 生活代入 + 主语防坑",
+      quote: "They think that any success is due to external circumstances or just luck and chance.",
+      question: "（26.06 二卷 · 冒充者心理）问：这类人有什么特征？怎么用生活常识秒排干扰项？",
+      options: [
+        { k: "A", text: "他们真的只能依靠运气和机会才能取得成功（rely on luck）", ok: false },
+        { k: "B", text: "他们自己主观上把成就归咎于好运（attribute achievements to good fortune）", ok: true }
+      ],
+      explain: "视频代入法：就像别人夸你考 140 分好厉害，你嘴上说“哪有啦都是运气好”。人家本身就有实力，只是“自己认为”靠运气，不是“真的只能靠运气”！"
     }
   ],
 
   passages: [
+    // =========================================================
+    // 0-1. 2026.06 Set 1 Passage 1: 有机食品值得更高价格吗（2026视频精讲原篇）
+    // =========================================================
+    {
+      id: "2606_s1_p1",
+      tag: "26.06 第1套 · P1",
+      title: "有机食品值得高价吗？（2026视频实战原篇）",
+      meta: "题号 46–50 · 核心考点：双方面基调 / 不确定态度 / 五步解药不往后多看",
+      strategyBanner: "2026视频精讲原篇：初天曦在视频里用“小学/初中基础词”秒杀这篇！记住：看到 best + wallet 就锁定双方面，看到 no big difference 立刻收手，千万别往后多看！",
+      paragraphs: [
+        {
+          id: "p1",
+          text: "Is organic food worth the higher price? It's the classic grocery store dilemma. On the one hand, your family dinner table deserves only the best. On the other hand, your wallet can only stretch so far.",
+          zh: "有机食品值得更高的价格吗？这是超市购物时的经典两难。一方面，你家的餐桌理应配得上最好的；另一方面，你的钱包预算却有限。",
+          marks: [
+            { phrase: "classic grocery store dilemma", type: "target" },
+            { phrase: "On the one hand", type: "contrast" },
+            { phrase: "best", type: "match" },
+            { phrase: "On the other hand", type: "contrast" },
+            { phrase: "wallet can only stretch so far", type: "match" }
+          ]
+        },
+        {
+          id: "p2",
+          text: "Whether or not to buy organic is a personal decision, said Mike von Massow, professor of Food Agriculture. Science won't give a clear-cut answer to the question of whether organic food is \"better.\" There are often trade-offs and answers become less definitive depending on the product under consideration.",
+          zh: "食品农业教授迈克·冯·马索表示，买不买有机食品是个人决定。对于有机食品是否“更好”，科学界给不出明确答案，往往需要权衡，视具体产品而定。",
+          marks: [
+            { phrase: "Whether or not to buy organic is a personal decision, said Mike von Massow, professor of Food Agriculture.", type: "noise" },
+            { phrase: "Science", type: "target" },
+            { phrase: "won't give a clear-cut answer", type: "attitude" },
+            { phrase: "whether organic food is \"better.\"", type: "match" },
+            { phrase: "less definitive", type: "attitude" }
+          ]
+        },
+        {
+          id: "p3",
+          text: "One thing is definitive: Organic and conventionally grown food are equally nutritious. From a nutrition point of view, there is no difference between organic and traditionally grown products.",
+          zh: "有一点是确定的：有机食品和常规种植食品营养同等丰富。从营养学角度来看，两者并无差别。",
+          marks: [
+            { phrase: "One thing is definitive: Organic and conventionally grown food are equally nutritious. From a nutrition point of view, there is no difference between organic and traditionally grown products.", type: "noise" }
+          ]
+        },
+        {
+          id: "p4",
+          text: "Organic products don't necessarily have fewer pesticides—in fact, they may have more. There is also no big difference between organic and non-organic products from a food-safety perspective. Even organic growers use pesticides. Testing shows little if any pesticide remains on conventionally grown products.",
+          zh: "有机产品未必杀虫剂更少——事实上可能更多。从食品安全角度看，有机和非有机产品之间也没有太大区别。就连有机种植者也会使用杀虫剂。",
+          marks: [
+            { phrase: "don't necessarily", type: "attitude" },
+            { phrase: "no big difference", type: "match" },
+            { phrase: "food-safety perspective", type: "target" },
+            { phrase: "Even organic growers use pesticides. Testing shows little if any pesticide remains on conventionally grown products.", type: "noise" }
+          ]
+        },
+        {
+          id: "p5",
+          text: "In fact, organic farmers often use larger quantities of pesticide because they can only use the natural variety of insect-killers. Chemical pesticides generally kill a much wider range of pests than any single natural pesticide.",
+          zh: "实际上，有机农民往往使用更大剂量的杀虫剂，因为他们只能用天然杀虫剂；而化学杀虫剂通常比单一天然杀虫剂能消灭更广泛的害虫。",
+          marks: [
+            { phrase: "In fact, organic farmers often use larger quantities of pesticide because they can only use the natural variety of insect-killers. Chemical pesticides generally kill a much wider range of pests than any single natural pesticide.", type: "noise" }
+          ]
+        },
+        {
+          id: "p6",
+          text: "The use of animal waste in organic agriculture can also be a factor in the spread of bacteria like E. coli and salmonella. Over the past 10 years, Canada has seen more food-safety recalls for organic products, proportionally, than for conventional products.",
+          zh: "有机农业中使用动物粪便也可能导致细菌传播。过去10年，加拿大有机产品按比例出现的食品安全召回比常规产品更多。",
+          marks: [
+            { phrase: "The use of animal waste in organic agriculture can also be a factor in the spread of bacteria like E. coli and salmonella. Over the past 10 years, Canada has seen more food-safety recalls for organic products, proportionally, than for conventional products.", type: "noise" }
+          ]
+        },
+        {
+          id: "p7",
+          text: "On the whole, organic agriculture may have a smaller environmental footprint. That's mostly because the risk of groundwater contamination from organic farming is lower. Organic farmers never used neonics, the controversial pesticides that have been linked to shrinking bee populations worldwide.",
+          zh: "总体而言，有机农业对环境的足迹（影响）可能更小，主要是因为其地下水污染风险更低，且从不使用引发争议的新烟碱类杀虫剂。",
+          marks: [
+            { phrase: "On the whole", type: "contrast" },
+            { phrase: "organic agriculture", type: "target" },
+            { phrase: "may", type: "attitude" },
+            { phrase: "smaller environmental footprint", type: "match" },
+            { phrase: "Organic farmers never used neonics, the controversial pesticides that have been linked to shrinking bee populations worldwide.", type: "noise" }
+          ]
+        },
+        {
+          id: "p8",
+          text: "Traditional agriculture has been making \"dramatic improvements\" to reduce its impact on the environment. It isn't a black-and-white picture, though. Organic farming is much less efficient when it comes to land use, although yields vary considerably depending on the crop.",
+          zh: "传统农业也在做出“显著改进”以减少环境影响。不过事情并非非黑即白。有机农业在土地利用上效率低得多，尽管产量因作物而异。",
+          marks: [
+            { phrase: "Traditional agriculture has been making \"dramatic improvements\" to reduce its impact on the environment. It isn't a black-and-white picture, though. Organic farming is much less efficient when it comes to land use, although yields vary considerably depending on the crop.", type: "noise" }
+          ]
+        },
+        {
+          id: "p9",
+          text: "On the other hand, advocates of organic farming argue yields and efficiency could be significantly improved if the food industry devoted as much research and money to organic farming as it does conventional agriculture.",
+          zh: "另一方面，有机农业的支持者认为，如果食品行业向有机农业投入与常规农业同样多的研发和资金，产量和效率就能大幅提高。",
+          marks: [
+            { phrase: "advocates of organic farming", type: "target" },
+            { phrase: "could be", type: "attitude" },
+            { phrase: "significantly improved", type: "match" },
+            { phrase: "devoted as much research and money", type: "match" }
+          ]
+        }
+      ],
+      questions: [
+        {
+          num: 46,
+          typeTag: "双方面基调（On one hand ... On the other hand）",
+          stem: "What is the classic grocery store dilemma?",
+          stemCn: "什么是超市购物时的经典两难困境？",
+          answer: "D",
+          locatePara: "p1",
+          locatePhrase: "On the one hand, your family dinner table deserves only the best. On the other hand, your wallet can only stretch so far.",
+          steps: {
+            step1: "圈定位词：<code>classic grocery store dilemma</code>，直接锁定第 1 段。",
+            step2: "看结构：一上来就是 <code>On the one hand...</code>（一方面）和 <code>On the other hand...</code>（另一方面）。",
+            step3: "初中词汇秒杀：前面认识 <code>best</code>（最好的食物），后面认识 <code>wallet</code>（钱包有限/没钱）。既然是<strong>双方面</strong>，只提单方面的 A、B、C 全淘汰，直接选兼顾“想要最好 + 预算有限”的 D！"
+          },
+          options: {
+            A: { text: "Whether or not one should eat organic food.", tag: "单方面+未中核心", reason: "第1段没只问吃不吃，而是“想买最好的”与“钱包不够”的矛盾。" },
+            B: { text: "Whether or not one can stretch their wallet far.", tag: "只看后半句（漏掉一方面）", reason: "只抓了 On the other hand 后的钱包，丢了前半句的 best food。" },
+            C: { text: "Organic food costs more but it certainly tastes better.", tag: "无中生有（没提味道）", reason: "原文完全没提到口味更好（tastes better）。" },
+            D: { text: "One wants the best food but their budget is limited.", tag: "双方面完美对应", reason: "best food = best；budget is limited = wallet can only stretch so far！" }
+          }
+        },
+        {
+          num: 47,
+          typeTag: "态度判断（won't give clear-cut answer）",
+          stem: "What do we learn about organic food from science?",
+          stemCn: "关于有机食品，我们能从科学中了解到什么？",
+          answer: "A",
+          locatePara: "p2",
+          locatePhrase: "Science won't give a clear-cut answer to the question of whether organic food is \"better.\"",
+          steps: {
+            step1: "圈定位词：<code>science</code> + <code>organic food</code>，定位第 2 段第 2 句。",
+            step2: "五步之内出答案：只看这一句 <code>Science won't give a clear-cut answer... whether organic food is \"better.\"</code>，不用往后看！",
+            step3: "抓基础词：<code>won't give ... answer</code>（给不出答案＝不确定 <code>uncertain</code>）+ <code>better</code>。直接找含 <code>better</code> + <code>uncertain</code> 的选项 A！"
+          },
+          options: {
+            A: { text: "Whether it is any better remains uncertain.", tag: "原词 better + 态度精确", reason: "better 原词复现；won't give a clear-cut answer = remains uncertain（仍然不确定）！" },
+            B: { text: "Whether it is healthier is under consideration.", tag: "对象偷换（healthier）", reason: "原文问的是 better，不是 healthier；under consideration（正在考虑）也不是“给不出明确答案”。" },
+            C: { text: "Whether it is more nutritious than conventional food is arguable.", tag: "与第3段矛盾", reason: "第3段明确说了 equally nutritious（营养完全相同），不是“有争议”。" },
+            D: { text: "Whether it is going to replace conventional food is still unclear.", tag: "无中生有（取代）", reason: "原文根本没提到有机食品要取代（replace）常规食品。" }
+          }
+        },
+        {
+          num: 48,
+          typeTag: "五步解药 · 定位后不往后多看",
+          stem: "What does the passage say about organic and non-organic products as far as food safety is concerned?",
+          stemCn: "就食品安全而言，文章对有机和非有机产品说了什么？",
+          answer: "D",
+          locatePara: "p4",
+          locatePhrase: "There is also no big difference between organic and non-organic products from a food-safety perspective.",
+          steps: {
+            step1: "圈定位词：<code>food safety</code> + <code>organic and non-organic products</code>，直奔第 4 段第 2 句。",
+            step2: "<strong>视频核心提醒</strong>：找到 <code>food-safety perspective</code> 这句话后立刻停下！千万别继续往下读第 5 段杀虫剂数量对比！",
+            step3: "读出初中词：<code>no big difference</code>（没有很大差别）＝ <code>no substantial difference</code>，直接秒选 D！"
+          },
+          options: {
+            A: { text: "Their difference is the conventions used to test them.", tag: "原词杂糅", reason: "原文只说 Testing shows...，没说检测标准不同。" },
+            B: { text: "They differ in how much pesticide remains on them.", tag: "多看后文掉坑", reason: "视频强调别去纠结杀虫剂残留细节，定位句本身明确说食品安全上“没啥区别”。" },
+            C: { text: "One relies on pesticides whereas the other does not.", tag: "绝对化错误", reason: "第4段明确说 Even organic growers use pesticides（有机种植者也用杀虫剂）。" },
+            D: { text: "There is no substantial difference between the two.", tag: "同义替换秒杀", reason: "no substantial difference（无实质差异）＝ no big difference！" }
+          }
+        },
+        {
+          num: 49,
+          typeTag: "总体态度（On the whole + may）",
+          stem: "What does the author say about organic farming?",
+          stemCn: "作者对有机农业说了什么？",
+          answer: "C",
+          locatePara: "p7",
+          locatePhrase: "On the whole, organic agriculture may have a smaller environmental footprint.",
+          steps: {
+            step1: "题文同序：48 题在第 4 段，50 题在末段，49 题夹在中间第 7 段（<code>On the whole, organic agriculture...</code>）。",
+            step2: "抓正向基调 + 情态动词 <code>may</code>：<code>may have a smaller environmental footprint</code>（对环境影响可能更小）。",
+            step3: "排除反面项：A 说“该怪有机农业导致蜜蜂减少”（原文说他们从不用 neonics），D 说“污染一样多”（原文说 lower），直接选正向的 C！"
+          },
+          options: {
+            A: { text: "It may be blamed for the shrinking bee populations in the world.", tag: "对象与正负全反", reason: "原文明确说 Organic farmers never used neonics（从不用这种伤害蜜蜂的农药）。" },
+            B: { text: "It minimizes the use of controversial pesticides in its operations.", tag: "程度偷换", reason: "原文是 never used neonics（特定农药），且前面说过有机农业总体杀虫剂用量反而可能更大。" },
+            C: { text: "It may impact the environment less than conventional farming.", tag: "基调+同义替换", reason: "may impact ... less = may have a smaller environmental footprint！" },
+            D: { text: "It contaminates groundwater as much as conventional farming.", tag: "比较级方向相反", reason: "原文说地下水污染风险更低（is lower），不是一样多（as much as）。" }
+          }
+        },
+        {
+          num: 50,
+          typeTag: "末段条件句（could be improved if...）",
+          stem: "What do advocates of organic farming argue about its yields and efficiency?",
+          stemCn: "有机农业的支持者对其产量和效率提出了什么观点？",
+          answer: "B",
+          locatePara: "p9",
+          locatePhrase: "yields and efficiency could be significantly improved if the food industry devoted as much research and money to organic farming",
+          steps: {
+            step1: "圈定位词：<code>advocates</code> + <code>yields and efficiency</code>，锁定最后一段第 9 段。",
+            step2: "只看这 1 句话：出现 <code>improved</code>（改善）+ 条件 <code>research and money</code>（研究与资金）。",
+            step3: "排除未提及概念：原文没提“新技术（new technologies）”、没提“健康益处（health benefits）”、没提“降低环境成本”，直接选 B！"
+          },
+          options: {
+            A: { text: "They would increase quickly with the emergence of new technologies.", tag: "原文未提", reason: "定位句说的是 research and money，没提“新技术出现”。" },
+            B: { text: "They would improve remarkably with more research and investment.", tag: "原词+基础替换", reason: "improve remarkably = significantly improved；research and investment = research and money！" },
+            C: { text: "They would be achieved along with enormous health benefits.", tag: "原文未提", reason: "末段根本没提到健康益处。" },
+            D: { text: "They would considerably lower the cost to the environment.", tag: "原文未提", reason: "末段讨论的是产量和效率，没提环境成本。" }
+          }
+        }
+      ],
+      vocab: [
+        { en: "budget is limited = wallet can only stretch so far", zh: "预算有限（钱包只能撑到这）", tip: "26.06 套1 P1 46题" },
+        { en: "uncertain = won't give a clear-cut answer", zh: "不确定 / 给不出明确答案", tip: "26.06 套1 P1 47题" },
+        { en: "no substantial difference = no big difference", zh: "没有实质性差别", tip: "26.06 套1 P1 48题" },
+        { en: "smaller environmental footprint = impact less", zh: "更小的环境足迹 ＝ 影响更小", tip: "26.06 套1 P1 49题" },
+        { en: "investment = money / remarkably = significantly", zh: "资金投入 / 显著地", tip: "26.06 套1 P1 50题" }
+      ]
+    },
+
+    // =========================================================
+    // 0-2. 2026.06 Set 1 Passage 2: 人性利他还是自私（基因与环境）
+    // =========================================================
+    {
+      id: "2606_s1_p2",
+      tag: "26.06 第1套 · P2",
+      title: "人性天生利他还是自私？（基因与环境）",
+      meta: "题号 51–55 · 核心考点：Yet/However转折 / 末段主旨推断 / 排除未提概念",
+      strategyBanner: "26.06 套1 第二篇：典型科普“基因 vs 环境”两面论证。盯紧 however、Yet 和末段 Thus 总结句，同样遵守“定位句附近出答案”！",
+      paragraphs: [
+        {
+          id: "p1",
+          text: "It is still controversial whether we are fundamentally generous or selfish and whether these tendencies are shaped by our genes or environment.",
+          zh: "人类本质上是慷慨还是自私，以及这些倾向是由基因还是环境塑造的，至今仍有争议。",
+          marks: [
+            { phrase: "controversial", type: "attitude" },
+            { phrase: "genes or environment", type: "target" }
+          ]
+        },
+        {
+          id: "p2",
+          text: "Some evidence points to humans being born cooperative. At later stages in life we routinely work together to reach goals and help out in times of need.",
+          zh: "一些证据表明人类天生具有合作性。在人生的后期阶段，我们经常共同努力实现目标，并在需要时伸出援手。",
+          marks: [
+            { phrase: "Some evidence points to humans being born cooperative. At later stages in life we routinely work together to reach goals and help out in times of need.", type: "noise" }
+          ]
+        },
+        {
+          id: "p3",
+          text: "Yet instances of selfish behavior are also plenty. One recent study tested people's willingness to set aside selfish interests to reach a greater good. It found that being selfish was more advantageous than cooperating. The benefit may be short-lived, however. Another study showed that players who cooperated did better in the long run.",
+          zh: "然而自私行为的例子也比比皆是。最近一项研究测试了人们放下私利的意愿，发现自私比合作更有优势。不过，这种好处可能是短暂的。另一项研究表明，合作的玩家从长远来看表现更好。",
+          marks: [
+            { phrase: "One recent study", type: "target" },
+            { phrase: "being selfish was more advantageous", type: "match" },
+            { phrase: "The benefit may be short-lived, however.", type: "contrast" },
+            { phrase: "may", type: "attitude" },
+            { phrase: "Another study showed that players who cooperated did better in the long run.", type: "noise" }
+          ]
+        },
+        {
+          id: "p4",
+          text: "It seems that human nature supports both pro-social and selfish traits. Genetic studies have made some progress toward identifying their biological roots. By comparing identical twins, who share nearly 100 percent of their genes, and non-identical twins, who share about half, researchers have found overwhelming evidence for genetic effects on behaviors. In these twin studies, identical and non-identical twins are asked, for example, to split a sum of money with a peer. Such studies often also rely on careful psychological assessments and DNA analysis.",
+          zh: "人性似乎同时支持亲社会和自私特质。通过对比同卵双胞胎和异卵双胞胎，研究人员发现了基因影响行为的压倒性证据。",
+          marks: [
+            { phrase: "identical twins", type: "target" },
+            { phrase: "non-identical twins", type: "target" },
+            { phrase: "overwhelming evidence for genetic effects on behaviors", type: "match" },
+            { phrase: "In these twin studies, identical and non-identical twins are asked, for example, to split a sum of money with a peer. Such studies often also rely on careful psychological assessments and DNA analysis.", type: "noise" }
+          ]
+        },
+        {
+          id: "p5",
+          text: "Other work highlights specific genes as key players. My colleagues and I recently identified a gene linked to altruistic behavior and found that a particular variant of it was associated with more selfish behavior in preschoolers.",
+          zh: "其他研究强调特定基因是关键因素。我和同事最近发现了一个与利他行为相关的基因，并发现它的某一种变体与学龄前儿童更自私的行为有关。",
+          marks: [
+            { phrase: "My colleagues and I", type: "target" },
+            { phrase: "identified a gene linked to altruistic behavior", type: "match" },
+            { phrase: "and found that a particular variant of it was associated with more selfish behavior in preschoolers.", type: "noise" }
+          ]
+        },
+        {
+          id: "p6",
+          text: "According to evolutionary scientists, cooperative behavior may have evolved first among relatives to promote the continuation of their genetic line. As communities diversified, mutual support could have broadened to include individuals not linked by blood. Another possibility is that humans cooperate to gain some advantage, such as boosting reputation. Finally, evolutionary processes take place at the group level. Groups of highly cooperative individuals have higher chances of survival because they can work together to reach goals that are unattainable to less cooperative groups.",
+          zh: "进化科学家认为，合作行为最初可能在亲属之间进化，以促进基因延续；随着群体多样化，互助扩大到无血缘关系的个体。",
+          marks: [
+            { phrase: "evolutionary scientists", type: "target" },
+            { phrase: "may have evolved first among relatives", type: "match" },
+            { phrase: "As communities diversified, mutual support could have broadened to include individuals not linked by blood. Another possibility is that humans cooperate to gain some advantage, such as boosting reputation. Finally, evolutionary processes take place at the group level. Groups of highly cooperative individuals have higher chances of survival because they can work together to reach goals that are unattainable to less cooperative groups.", type: "noise" }
+          ]
+        },
+        {
+          id: "p7",
+          text: "Yet almost no behavior is entirely genetic, even among identical twins. Culture, schooling and parenting are important determinants of cooperation. Thus, the degree to which we act cooperatively or selfishly is unique to each individual and depends on a variety of genetic and environmental influences.",
+          zh: "然而，几乎没有哪种行为完全由基因决定，即使是同卵双胞胎也是如此。文化、学校教育和家庭教养是合作的重要决定因素。因此，我们的合作或自私程度取决于基因与环境的共同影响。",
+          marks: [
+            { phrase: "Yet", type: "contrast" },
+            { phrase: "almost no behavior is entirely genetic", type: "attitude" },
+            { phrase: "Culture, schooling and parenting are important determinants of cooperation.", type: "match" },
+            { phrase: "Thus", type: "contrast" }
+          ]
+        }
+      ],
+      questions: [
+        {
+          num: 51,
+          typeTag: "细节 + however转折补充",
+          stem: "What is the finding of one recent study about being selfish?",
+          stemCn: "最近一项关于自私的研究有什么发现？",
+          answer: "A",
+          locatePara: "p3",
+          locatePhrase: "It found that being selfish was more advantageous than cooperating. The benefit may be short-lived, however.",
+          steps: {
+            step1: "圈定位词：<code>one recent study</code> + <code>being selfish</code>，直接定位第 3 段。",
+            step2: "紧挨着两句连着看：第1句说自私 <code>more advantageous</code>（有好处），紧接一句 <code>The benefit may be short-lived, however.</code>（但好处是短暂的）。",
+            step3: "基础词替换：<code>benefit</code>（好处）+ <code>short-lived</code>（短命的）＝ <code>in the short term</code>（短期内），直接选 A！"
+          },
+          options: {
+            A: { text: "It may bring certain benefits in the short term.", tag: "原词+同义替换", reason: "may = may；benefits = benefit；in the short term = short-lived！" },
+            B: { text: "It usually yields more disadvantages than advantages.", tag: "逻辑相反", reason: "原文明确说 being selfish was more advantageous（更有优势）。" },
+            C: { text: "It serves individual interest rather than a collective's.", tag: "偏离研究发现", reason: "这不是研究发现的核心结论，原文测试的是是否愿意放下私利，发现自私有短期优势。" },
+            D: { text: "It may give way to cooperating in the long run.", tag: "对象张冠李戴", reason: "末句说的是“合作的玩家长远表现更好”，没说自私会让位于合作。" }
+          }
+        },
+        {
+          num: 52,
+          typeTag: "对象定位（双胞胎研究结论）",
+          stem: "What have researchers found by studying identical and non-identical twins?",
+          stemCn: "研究人员通过研究同卵和异卵双胞胎发现了什么？",
+          answer: "B",
+          locatePara: "p4",
+          locatePhrase: "researchers have found overwhelming evidence for genetic effects on behaviors.",
+          steps: {
+            step1: "圈定位词：<code>identical and non-identical twins</code>，锁定第 4 段。",
+            step2: "跳过中间比例数字（100% / half）和分钱例子（for example），直接看 <code>researchers have found...</code> 后半句！",
+            step3: "核心主干：<code>genetic effects on behaviors</code>（基因对行为有压倒性影响）→ 对应 B 项（行为很大程度上受基因特质影响）。"
+          },
+          options: {
+            A: { text: "They are overwhelmingly different in the amounts of genes.", tag: "细节曲解", reason: "双胞胎基因相似度不同只是实验设计条件，不是研究“发现的结论”。" },
+            B: { text: "One's behavior is largely determined by their genetic traits.", tag: "主干精准对应", reason: "overwhelming evidence for genetic effects on behaviors = largely determined by genetic traits！" },
+            C: { text: "One's biological roots can be identified by their genes.", tag: "偷换概念", reason: "原文说的是寻找行为的生物根源（biological roots of traits），不是用基因识别人的根源。" },
+            D: { text: "They differ from each other in their behavior patterns.", tag: "原文未提", reason: "这段没重点比较两类双胞胎行为模式有多不同。" }
+          }
+        },
+        {
+          num: 53,
+          typeTag: "主语 + 原句精准匹配",
+          stem: "What did the author and colleagues identify in their recent research?",
+          stemCn: "作者和同事在最近的研究中识别/发现了什么？",
+          answer: "C",
+          locatePara: "p5",
+          locatePhrase: "My colleagues and I recently identified a gene linked to altruistic behavior",
+          steps: {
+            step1: "圈定位词：<code>author and colleagues</code> + <code>identify</code>，定位第 5 段 <code>My colleagues and I recently identified...</code>。",
+            step2: "<strong>五步之内必有解药</strong>：看紧跟在 <code>identified</code> 后面的宾语——<code>a gene linked to altruistic behavior</code>！",
+            step3: "<code>linked to</code> ＝ <code>associated with</code>，直接选 C！注意 A 项说“识别了自私行为”，原文 identified 的是“基因（gene）”！"
+          },
+          options: {
+            A: { text: "A gene-related selfish behavior in preschool children.", tag: "偷换宾语", reason: "原文 identified 的对象是 a gene，而 variant 与自私行为有关是 found 的补充。" },
+            B: { text: "Key factors that determine one's altruistic behavior.", tag: "扩大范围", reason: "原文只说发现了一个基因（a gene），不是“决定利他行为的关键因素们”。" },
+            C: { text: "A specific gene associated with altruistic behavior.", tag: "同义替换秒杀", reason: "identified a gene linked to altruistic behavior = A specific gene associated with altruistic behavior！" },
+            D: { text: "Roles played by genes in shaping one's character.", tag: "太宽泛未中", reason: "不是这一句 identified 的具体内容。" }
+          }
+        },
+        {
+          num: 54,
+          typeTag: "进化起源（first = initially originated）",
+          stem: "What do we learn from evolutionary scientists about cooperative behavior?",
+          stemCn: "关于合作行为，我们从进化科学家那里了解到什么？",
+          answer: "A",
+          locatePara: "p6",
+          locatePhrase: "cooperative behavior may have evolved first among relatives to promote the continuation of their genetic line.",
+          steps: {
+            step1: "圈定位词：<code>evolutionary scientists</code> + <code>cooperative behavior</code>，直奔第 6 段第 1 句。",
+            step2: "只看第 1 句：<code>evolved first among relatives</code>（最初在亲属间进化）。后半段说“后来扩大到无血缘关系的人”，别被混在一起。",
+            step3: "基础词替换：<code>first</code> ＝ <code>initially originated</code>；<code>relatives</code>（亲戚）＝ 下句刚解释过的 <code>individuals linked by blood</code>（有血缘关系的人），选 A！"
+          },
+          options: {
+            A: { text: "It may have initially originated in individuals linked by blood.", tag: "精准同义替换", reason: "may have = may have；initially originated = evolved first；individuals linked by blood = relatives！" },
+            B: { text: "It may have caused the diversification of communities.", tag: "因果倒置", reason: "原文是 As communities diversified（随着社区多样化），不是合作导致多样化。" },
+            C: { text: "It helps to build relationships among blood-related people.", tag: "偷换目的", reason: "原文目的是 promote the continuation of their genetic line（延续基因），不是建立关系。" },
+            D: { text: "It guarantees the achievement of goals otherwise unattainable.", tag: "绝对化错误", reason: "原文说的是 higher chances of survival（更高生存机会），选项用 guarantees（保证）太绝对！" }
+          }
+        },
+        {
+          num: 55,
+          typeTag: "末段 Yet 转折 + 推断题",
+          stem: "What can we infer from the last paragraph?",
+          stemCn: "从最后一段我们可以推断出什么？",
+          answer: "D",
+          locatePara: "p7",
+          locatePhrase: "Culture, schooling and parenting are important determinants of cooperation.",
+          steps: {
+            step1: "定位最后一段，一上来看到强转折 <code>Yet almost no behavior is entirely genetic</code>（几乎没有行为完全由基因决定）。",
+            step2: "紧接着列出决定因素：<code>Culture, schooling and parenting</code>（文化、学校教育、家庭教养）。",
+            step3: "既然受后天教育和养育决定，就说明合作行为是可以后天培养的（<code>be cultivated</code>），B 和 C 都说是天生的/基因决定的，直接排除，选 D！"
+          },
+          options: {
+            A: { text: "Cooperative behavior is evident among identical twins.", tag: "无中生有", reason: "末段提同卵双胞胎是为了说“连他们都不完全受基因决定”。" },
+            B: { text: "One is born either cooperative or non-cooperative.", tag: "与末段主旨相反", reason: "末段强调后天环境（文化、教育、养育）同样决定合作程度。" },
+            C: { text: "Genes determine one's tendency to cooperate.", tag: "绝对化且漏掉环境", reason: "原文明确说取决于 genetic and environmental influences（基因和环境共同影响）。" },
+            D: { text: "Cooperative behavior may be cultivated.", tag: "后天培养精准推断", reason: "Culture, schooling and parenting（文化、学校教育和家庭教养）＝ 后天可培养（cultivated）！" }
+          }
+        }
+      ],
+      vocab: [
+        { en: "short-lived = in the short term", zh: "短暂的 / 在短期内", tip: "26.06 套1 P2 51题" },
+        { en: "linked to = associated with", zh: "与……有关联", tip: "26.06 套1 P2 53题" },
+        { en: "relatives = individuals linked by blood", zh: "亲属 ＝ 有血缘关系的人", tip: "26.06 套1 P2 54题" },
+        { en: "schooling and parenting → be cultivated", zh: "学校教育与家庭教养 → 可被后天培养", tip: "26.06 套1 P2 55题" },
+        { en: "controversial", zh: "有争议的（正反两面常有转折）", tip: "26.06 套1 P2 首段信号词" }
+      ]
+    },
+
     // =========================================================
     // 1. 2025.06 Set 1 Passage 1: 大熊猫篇
     // =========================================================
@@ -1732,6 +2159,13 @@ window.CET4_DATA = {
     { en: "exploit instinct = take advantage of natural inclination", cat: "paraphrase", zh: "利用天然倾向/本能", tip: "25.12 套2 P1 49题（硬词必记）" },
     { en: "bold vision = daring foresight", zh: "大胆的远见", tip: "25.12 套3 P1 49题" },
     { en: "clear nod to = explicit recognition of", cat: "paraphrase", zh: "明确认可", tip: "25.12 套3 P1 50题" },
-    { en: "play together = interact", cat: "paraphrase", zh: "共同起作用 / 相互作用", tip: "25.12 套3 P2 54题" }
+    { en: "play together = interact", cat: "paraphrase", zh: "共同起作用 / 相互作用", tip: "25.12 套3 P2 54题" },
+    { en: "wallet can only stretch so far = budget is limited", cat: "paraphrase", zh: "预算有限 / 钱包不宽裕", tip: "26.06 套1 P1 46题" },
+    { en: "won't give a clear-cut answer = remains uncertain", cat: "paraphrase", zh: "给不出明确答案 / 仍不确定", tip: "26.06 套1 P1 47题" },
+    { en: "no big difference = no substantial difference", cat: "paraphrase", zh: "没有实质性差异", tip: "26.06 套1 P1 48题" },
+    { en: "smaller environmental footprint = impact less", cat: "paraphrase", zh: "对环境影响更小", tip: "26.06 套1 P1 49题" },
+    { en: "short-lived = in the short term", cat: "paraphrase", zh: "短暂的 / 短期内", tip: "26.06 套1 P2 51题" },
+    { en: "relatives = individuals linked by blood", cat: "paraphrase", zh: "亲属 ＝ 有血缘关系的人", tip: "26.06 套1 P2 54题" },
+    { en: "schooling and parenting → be cultivated", cat: "paraphrase", zh: "学校教育与教养 → 可被培养", tip: "26.06 套1 P2 55题" }
   ]
 };

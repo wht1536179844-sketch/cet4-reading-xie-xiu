@@ -4,6 +4,7 @@
 
   const state = {
     view: "method",
+    yearFilter: "all",
     passageId: DATA.passages[0].id,
     specialView: false,
     qIndex: 0,
@@ -104,6 +105,12 @@
   }
 
   function updateGlobalStats() {
+    const totalQ = DATA.passages.reduce((s, p) => s + p.questions.length, 0);
+    const totalEl = document.getElementById("totalQCount");
+    if (totalEl) totalEl.textContent = String(totalQ);
+    const pillEl = document.getElementById("passageCountPill");
+    if (pillEl) pillEl.textContent = `${DATA.passages.length + DATA.specialDec12.length}篇`;
+
     const entries = Object.values(state.answers);
     const done = entries.length;
     const ok = entries.filter((e) => e.correct).length;
@@ -171,7 +178,12 @@
   // Render Passage Selector + Workbench
   function renderPassageSelector() {
     const wrap = document.getElementById("passageSelector");
-    const chips = DATA.passages
+    const filtered = DATA.passages.filter((p) => {
+      if (state.yearFilter === "2026") return p.id.startsWith("26");
+      if (state.yearFilter === "2025") return p.id.startsWith("25");
+      return true;
+    });
+    const chips = filtered
       .map((p) => {
         const answered = p.questions.filter((q) => state.answers[`${p.id}_${q.num}`]).length;
         const okCount = p.questions.filter((q) => state.answers[`${p.id}_${q.num}`]?.correct).length;
@@ -185,7 +197,10 @@
       })
       .join("");
 
-    const specialChip = `
+    const specialChip =
+      state.yearFilter === "2026"
+        ? ""
+        : `
       <button type="button" class="p-chip ${state.specialView ? "active" : ""}" data-special="1">
         <span class="p-chip-top">25.12 第1&2套（4篇）</span>
         <span class="p-chip-title">核心句套路特训卡</span>
@@ -562,7 +577,7 @@
     const catLabel = {
       signal: "逻辑/态度信号词",
       neg: "隐形否定与词缀",
-      paraphrase: "2025同义替换",
+      paraphrase: "25–26同义替换",
     };
 
     grid.innerHTML = list
@@ -650,6 +665,26 @@
     });
 
     document.getElementById("timerToggleBtn").addEventListener("click", toggleTimer);
+
+    document.querySelectorAll(".yf-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.yearFilter = btn.dataset.year;
+        document.querySelectorAll(".yf-chip").forEach((b) => b.classList.toggle("active", b === btn));
+        const list = DATA.passages.filter((p) => {
+          if (state.yearFilter === "2026") return p.id.startsWith("26");
+          if (state.yearFilter === "2025") return p.id.startsWith("25");
+          return true;
+        });
+        if (list.length && !list.some((p) => p.id === state.passageId)) {
+          state.specialView = false;
+          state.passageId = list[0].id;
+          state.qIndex = 0;
+          state.openStep = 1;
+          state.revealAllOptions = false;
+        }
+        renderPractice();
+      });
+    });
 
     document.querySelectorAll(".filter-chip").forEach((btn) => {
       btn.addEventListener("click", () => {
