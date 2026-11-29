@@ -1,6 +1,8 @@
 (() => {
   const DATA = window.CET4_DATA;
+  const Q_ENH = window.CET4_Q_ENHANCEMENTS || {};
   const CORE_DICT = window.CET4_CORE_DICT || {};
+  const FULL_DICT = window.CET4_FULL_DICT || {};
   const EXTRA_BASIC = window.CET4_EXTRA_BASIC || [];
   const STORAGE_KEY = "cet4_xiexiu_2025_progress_v1";
   const MASTERED_KEY = "cet4_xiexiu_mastered_words_v1";
@@ -40,8 +42,11 @@
     specialView: false,
     qIndex: 0,
     mode: "sim", // "sim" | "blind" | "guided"
-    circleVocab: true,
-    maskUnknown: true,
+    simStep: 1, // 0: 原始卷面 | 1: 圈定位词 | 2: 原文定位 | 3: 拆解关键句 | 4: 比对选答案
+    simDemoTimers: [],
+    showQTrans: true,
+    circleVocab: false,
+    maskUnknown: false,
     locateChallenge: false,
     focusOnlyPara: false,
     showLegend: false,
@@ -106,6 +111,80 @@
     "wait waiter wake walk wall wallet want war warm warn wash waste watch water watermelon wave way we weak wealth wear weather wedding wednesday week weekend weigh weight welcome well west western wet whale what whatever wheat wheel when whenever where wherever whether which while whisper white who whoever whole whom whose why wide widely wife wild will willing win wind window windy wine wing winner winter wipe wire wise wish with within without wolf woman women wonder wonderful wood wooden wool word work worker world worry worse worst worth would wound write writer wrong " +
     "yard year yellow yes yesterday yet you young your yours yourself yourselves zero zoo"
   ).split(/\s+/).concat(EXTRA_BASIC));
+
+  const IRREG_WORD_MAP = {
+    understood: "understand", wrote: "write", written: "write", taken: "take",
+    dying: "die", found: "find", grown: "grow", known: "know", seen: "see",
+    given: "give", shown: "show", made: "make", said: "say", told: "tell",
+    felt: "feel", left: "leave", kept: "keep", held: "hold", led: "lead",
+    built: "build", spent: "spend", lost: "lose", paid: "pay", brought: "bring",
+    thought: "think", taught: "teach", caught: "catch", bought: "buy",
+    went: "go", came: "come", became: "become", began: "begin",
+    gave: "give", took: "take", knew: "know", saw: "see", met: "meet", sent: "send"
+  };
+
+  const MINIMAL_FUNC_WORDS = new Set([
+    "a", "an", "the", "of", "to", "in", "on", "at", "for", "by",
+    "is", "am", "are", "was", "were", "be", "it", "its", "and", "or"
+  ]);
+
+  function getQuestionEnhancement(passageId, num) {
+    return Q_ENH[`${passageId}_${num}`] || { locateKeywords: [], optionsZh: {} };
+  }
+
+  function clearSimDemoTimers() {
+    if (Array.isArray(state.simDemoTimers) && state.simDemoTimers.length) {
+      for (const id of state.simDemoTimers) clearTimeout(id);
+      state.simDemoTimers = [];
+    }
+  }
+
+  function lookupAnyWord(raw) {
+    const w = String(raw || "").toLowerCase().replace(/^'+|'+$/g, "");
+    if (!w) return null;
+    if (CORE_DICT[w]) return { key: w, kind: "core", ...CORE_DICT[w] };
+    if (FULL_DICT[w]) return { key: w, kind: "basic", zh: FULL_DICT[w], tip: "" };
+
+    const stripped = w.endsWith("'s") ? w.slice(0, -2) : w.endsWith("s'") ? w.slice(0, -1) : w;
+    if (stripped !== w) {
+      if (CORE_DICT[stripped]) return { key: stripped, kind: "core", ...CORE_DICT[stripped] };
+      if (FULL_DICT[stripped]) return { key: stripped, kind: "basic", zh: FULL_DICT[stripped], tip: "" };
+    }
+
+    const base = stripped;
+    if (IRREG_WORD_MAP[base]) {
+      const t = IRREG_WORD_MAP[base];
+      if (CORE_DICT[t]) return { key: t, kind: "core", ...CORE_DICT[t] };
+      if (FULL_DICT[t]) return { key: t, kind: "basic", zh: FULL_DICT[t], tip: "" };
+    }
+
+    const candidates = [
+      base.replace(/ies$/, "y"),
+      base.replace(/ied$/, "y"),
+      base.replace(/ier$/, "y"),
+      base.replace(/iest$/, "y"),
+      base.replace(/es$/, ""),
+      base.replace(/s$/, ""),
+      base.replace(/ed$/, ""),
+      base.replace(/ed$/, "e"),
+      base.replace(/ing$/, ""),
+      base.replace(/ing$/, "e"),
+      base.replace(/ly$/, ""),
+      base.replace(/er$/, ""),
+      base.replace(/er$/, "e"),
+      base.replace(/est$/, ""),
+      base.replace(/est$/, "e"),
+      base.replace(/([a-z])\1ed$/, "$1"),
+      base.replace(/([a-z])\1ing$/, "$1")
+    ];
+    for (const c of candidates) {
+      if (c.length >= 1) {
+        if (CORE_DICT[c]) return { key: c, kind: "core", ...CORE_DICT[c] };
+        if (FULL_DICT[c]) return { key: c, kind: "basic", zh: FULL_DICT[c], tip: "" };
+      }
+    }
+    return null;
+  }
 
   function lookupCoreWord(raw) {
     const w = raw.toLowerCase().replace(/^'+|'+$/g, "");
@@ -227,8 +306,12 @@
       .replace(/"/g, "&quot;");
   }
 
-  function escWordsOnly(text, maskUnknown, stemWordSet, circleVocab, singleKeyMap) {
-    if (!maskUnknown && !circleVocab) return escHtml(text);
+  function escWordsOnly(text, maskUnknown, stemWordSet, opts) {
+    const circleVocab = Boolean(opts && opts.circleVocab);
+    const singleKeyMap = (opts && opts.singleKeyMap) || null;
+    const tapWords = (opts && opts.tapWords) || false; // "all" | "content" | "quiet" | false
+
+    if (!maskUnknown && !circleVocab && !tapWords) return escHtml(text);
     return String(text).replace(/[A-Za-z]+(?:'[A-Za-z]+)?/g, (word) => {
       const low = word.toLowerCase();
       if (circleVocab) {
@@ -243,25 +326,35 @@
           return `<span class="vocab-circle${mastered}" data-vword="${escHtml(dictHit.key)}" data-vdisplay="${escHtml(word)}" data-vzh="${escHtml(dictHit.zh)}" data-vtip="${escHtml(dictHit.tip)}" data-vkind="core" title="点击查看中文与用法">${escHtml(word)}</span>`;
         }
       }
-      if (isBasicWord(word, stemWordSet)) return escHtml(word);
-      if (!maskUnknown) return escHtml(word);
-      const peeked = state.peekedWords[low] ? " peeked" : "";
-      return `<span class="unk-word${peeked}" data-word="${escHtml(low)}" title="偏门生词（点击偷看原词）">${escHtml(word)}</span>`;
+
+      if (maskUnknown && !isBasicWord(word, stemWordSet)) {
+        const peeked = state.peekedWords[low] ? " peeked" : "";
+        return `<span class="unk-word${peeked}" data-word="${escHtml(low)}" title="偏门生词（点击偷看原词，再点查中文）">${escHtml(word)}</span>`;
+      }
+
+      if (tapWords) {
+        const hit = lookupAnyWord(word);
+        if (hit) {
+          if (tapWords === "all") {
+            return `<span class="word-tap" data-vword="${escHtml(hit.key)}" data-vdisplay="${escHtml(word)}" data-vzh="${escHtml(hit.zh)}" data-vtip="${escHtml(hit.tip || "")}" data-vkind="${hit.kind}" title="点击看中文与读音">${escHtml(word)}</span>`;
+          }
+          if (tapWords === "content" && !MINIMAL_FUNC_WORDS.has(low)) {
+            return `<span class="word-tap" data-vword="${escHtml(hit.key)}" data-vdisplay="${escHtml(word)}" data-vzh="${escHtml(hit.zh)}" data-vtip="${escHtml(hit.tip || "")}" data-vkind="${hit.kind}" title="点击看中文与读音">${escHtml(word)}</span>`;
+          }
+          if (tapWords === "quiet") {
+            return `<span class="word-quiet" data-vword="${escHtml(hit.key)}" data-vdisplay="${escHtml(word)}" data-vzh="${escHtml(hit.zh)}" data-vtip="${escHtml(hit.tip || "")}" data-vkind="${hit.kind}" title="点击查中文">${escHtml(word)}</span>`;
+          }
+        }
+      }
+
+      return escHtml(word);
     });
   }
 
-  function escWithMask(text, maskUnknown, stemWordSet, circleOpts) {
-    const circleVocab = Boolean(circleOpts && circleOpts.circleVocab);
-    const multiEntries = (circleOpts && circleOpts.multiEntries) || [];
-    const singleKeyMap = (circleOpts && circleOpts.singleKeyMap) || null;
-
-    if (!circleVocab || !multiEntries.length) {
-      return escWordsOnly(text, maskUnknown, stemWordSet, circleVocab, singleKeyMap);
-    }
-
-    const lowerText = String(text).toLowerCase();
+  function findPhraseMatches(lowerText, entries, kind, occupied) {
     const matches = [];
-    for (const entry of multiEntries) {
+    for (const entry of entries) {
+      if (!entry.lower) continue;
       let from = 0;
       while (true) {
         const idx = lowerText.indexOf(entry.lower, from);
@@ -269,15 +362,34 @@
         const end = idx + entry.lower.length;
         const beforeOk = idx === 0 || !/[a-z]/i.test(lowerText[idx - 1]);
         const afterOk = end >= lowerText.length || !/[a-z]/i.test(lowerText[end]);
-        if (beforeOk && afterOk && !matches.some((m) => !(end <= m.start || idx >= m.end))) {
-          matches.push({ start: idx, end, entry });
+        const overlapsOwn = matches.some((m) => !(end <= m.start || idx >= m.end));
+        const overlapsOcc = occupied && occupied.some((m) => !(end <= m.start || idx >= m.end));
+        if (beforeOk && afterOk && !overlapsOwn && !overlapsOcc) {
+          matches.push({ start: idx, end, entry, kind });
         }
         from = idx + entry.lower.length;
       }
     }
+    return matches;
+  }
+
+  function escWithMask(text, maskUnknown, stemWordSet, opts) {
+    const circleVocab = Boolean(opts && opts.circleVocab);
+    const locateEntries = (opts && opts.locateEntries) || [];
+    const showLocateInlineZh = Boolean(opts && opts.showLocateInlineZh);
+    const multiEntries = circleVocab ? ((opts && opts.multiEntries) || []) : [];
+
+    if (!locateEntries.length && !multiEntries.length) {
+      return escWordsOnly(text, maskUnknown, stemWordSet, opts);
+    }
+
+    const lowerText = String(text).toLowerCase();
+    const locMatches = locateEntries.length ? findPhraseMatches(lowerText, locateEntries, "locate", null) : [];
+    const multiMatches = multiEntries.length ? findPhraseMatches(lowerText, multiEntries, "key", locMatches) : [];
+    const matches = locMatches.concat(multiMatches);
 
     if (!matches.length) {
-      return escWordsOnly(text, maskUnknown, stemWordSet, circleVocab, singleKeyMap);
+      return escWordsOnly(text, maskUnknown, stemWordSet, opts);
     }
 
     matches.sort((a, b) => a.start - b.start);
@@ -285,22 +397,29 @@
     let cursor = 0;
     for (const m of matches) {
       if (m.start > cursor) {
-        out += escWordsOnly(text.slice(cursor, m.start), maskUnknown, stemWordSet, circleVocab, singleKeyMap);
+        out += escWordsOnly(text.slice(cursor, m.start), maskUnknown, stemWordSet, opts);
       }
       const rawSlice = text.slice(m.start, m.end);
-      const mastered = state.masteredWords[m.entry.lower] ? " mastered" : "";
-      out += `<span class="vocab-circle is-key${mastered}" data-vword="${escHtml(m.entry.lower)}" data-vdisplay="${escHtml(rawSlice)}" data-vzh="${escHtml(m.entry.zh)}" data-vtip="${escHtml(m.entry.tip)}" data-vkind="key" title="本篇考点词（点击查看释义）">${escHtml(rawSlice)}</span>`;
+      if (m.kind === "locate") {
+        const inlineBadge = showLocateInlineZh
+          ? `<span class="loc-zh-badge">${escHtml(m.entry.shortZh || m.entry.zh)}</span>`
+          : "";
+        out += `<span class="locate-circle" data-vword="${escHtml(m.entry.lower)}" data-vdisplay="${escHtml(rawSlice)}" data-vzh="${escHtml(m.entry.zh)}" data-vtip="${escHtml(m.entry.tip || "")}" data-vkind="locate" title="🎯 本题定位词：${escHtml(m.entry.zh)}（点击看详情）">${escHtml(rawSlice)}${inlineBadge}</span>`;
+      } else {
+        const mastered = state.masteredWords[m.entry.lower] ? " mastered" : "";
+        out += `<span class="vocab-circle is-key${mastered}" data-vword="${escHtml(m.entry.lower)}" data-vdisplay="${escHtml(rawSlice)}" data-vzh="${escHtml(m.entry.zh)}" data-vtip="${escHtml(m.entry.tip)}" data-vkind="key" title="本篇考点词（点击查看释义）">${escHtml(rawSlice)}</span>`;
+      }
       cursor = m.end;
     }
     if (cursor < text.length) {
-      out += escWordsOnly(text.slice(cursor), maskUnknown, stemWordSet, circleVocab, singleKeyMap);
+      out += escWordsOnly(text.slice(cursor), maskUnknown, stemWordSet, opts);
     }
     return out;
   }
 
   // Highlight non-overlapping segments cleanly inside paragraph text
-  function renderMarkedText(text, marks, activeLocatePhrase, showMarks, maskUnknown, stemWordSet, circleOpts) {
-    if (!showMarks) return escWithMask(text, maskUnknown, stemWordSet, circleOpts);
+  function renderMarkedText(text, marks, activeLocatePhrase, showMarks, maskUnknown, stemWordSet, opts) {
+    if (!showMarks) return wrapLocate(text, activeLocatePhrase, maskUnknown, stemWordSet, opts);
 
     const ranges = [];
     const clsMap = {
@@ -311,14 +430,23 @@
       noise: "seg-noise",
     };
 
+    const locateEntries = (opts && opts.locateEntries) || [];
+    const locRanges = locateEntries.length ? findPhraseMatches(String(text).toLowerCase(), locateEntries, "locate", null) : [];
+
     // Priority: activeLocatePhrase first if inside same paragraph, or marks
     if (marks && marks.length) {
       for (const m of marks) {
         if (!m.phrase) continue;
         let idx = text.indexOf(m.phrase);
         if (idx === -1) continue;
-        // check overlap
         const end = idx + m.phrase.length;
+        // 避免 mark 与定位词短语部分交叉截断（完全包含或完全不重叠才允许）
+        const splitsLocate = locRanges.some((lr) => {
+          const overlaps = !(end <= lr.start || idx >= lr.end);
+          const contains = idx <= lr.start && end >= lr.end;
+          return overlaps && !contains;
+        });
+        if (splitsLocate) continue;
         const overlaps = ranges.some((r) => !(end <= r.start || idx >= r.end));
         if (!overlaps) {
           ranges.push({ start: idx, end, cls: clsMap[m.type] || "" });
@@ -332,14 +460,14 @@
     let cursor = 0;
     for (const r of ranges) {
       if (r.start > cursor) {
-        out += wrapLocate(text.slice(cursor, r.start), activeLocatePhrase, maskUnknown, stemWordSet, circleOpts);
+        out += wrapLocate(text.slice(cursor, r.start), activeLocatePhrase, maskUnknown, stemWordSet, opts);
       }
       const slice = text.slice(r.start, r.end);
-      out += `<span class="${r.cls}">${wrapLocate(slice, activeLocatePhrase, maskUnknown, stemWordSet, circleOpts)}</span>`;
+      out += `<span class="${r.cls}">${wrapLocate(slice, activeLocatePhrase, maskUnknown, stemWordSet, opts)}</span>`;
       cursor = r.end;
     }
     if (cursor < text.length) {
-      out += wrapLocate(text.slice(cursor), activeLocatePhrase, maskUnknown, stemWordSet, circleOpts);
+      out += wrapLocate(text.slice(cursor), activeLocatePhrase, maskUnknown, stemWordSet, opts);
     }
     return out;
   }
@@ -514,6 +642,7 @@
 
     wrap.querySelectorAll(".rm-card").forEach((c) => {
       c.addEventListener("click", () => {
+        clearSimDemoTimers();
         if (c.dataset.rmSpecial) {
           state.specialView = true;
         } else {
@@ -521,6 +650,7 @@
           state.passageId = c.dataset.rmId;
           state.qIndex = 0;
           state.openStep = 1;
+          state.simStep = 1;
           state.simRevealLocate = false;
           state.simRevealHow = false;
           state.locateFeedback = null;
@@ -528,6 +658,17 @@
         }
         state.roadmapOpen = false;
         renderPractice();
+      });
+    });
+  }
+
+  function pulseLocateCircles() {
+    requestAnimationFrame(() => {
+      const els = document.querySelectorAll("#passageBody .locate-circle");
+      els.forEach((el) => {
+        el.classList.remove("locate-pulse");
+        void el.offsetWidth;
+        el.classList.add("locate-pulse");
       });
     });
   }
@@ -607,6 +748,10 @@
     document.querySelectorAll(".mode-btn[data-mode]").forEach((b) => {
       b.classList.toggle("active", b.dataset.mode === state.mode);
     });
+    const qTransEl = document.getElementById("qTransToggle");
+    if (qTransEl) qTransEl.checked = state.showQTrans;
+    document.getElementById("qTransToggleWrap")?.classList.toggle("hidden", isBlind);
+
     const unkEl = document.getElementById("unkMaskToggle");
     if (unkEl) unkEl.checked = state.maskUnknown;
     document.getElementById("unkMaskToggleWrap")?.classList.toggle("hidden", isBlind);
@@ -633,12 +778,16 @@
     // 真人模拟模式不做完不提前剧透整篇套路，免得影响独立做题
     banner.classList.toggle("hidden", hideHints || (isSim && !allAnswered));
 
-    // Passage Body
+    // Passage Body（完整干净原文 + 仅在当前定位步骤局部圈画）
     const bodyEl = document.getElementById("passageBody");
     const qKey = `${p.id}_${q.num}`;
-    const paraLocated = !isSim || !state.locateChallenge || Boolean(rec) || Boolean(state.foundParaForQ[qKey]) || state.simRevealLocate;
-    const showMarks = isGuided || (isBlind && isBlindSubmitted) || (isSim && (Boolean(rec) || state.simRevealLocate || state.simRevealHow || state.knifeOn));
-    const useUnknownMask = !isBlind && state.maskUnknown;
+    const enh = getQuestionEnhancement(p.id, q.num);
+    const paraLocated = !isSim || !state.locateChallenge || Boolean(rec) || Boolean(state.foundParaForQ[qKey]);
+    const simShowParaLoc = !isSim || state.simStep >= 2 || Boolean(rec);
+    const simShowParaDecomp = !isSim || state.simStep >= 3 || Boolean(rec);
+    const showGlobalMarks = isGuided || (isBlind && isBlindSubmitted);
+
+    const useUnknownMask = !hideHints && state.maskUnknown;
     const useCircleVocab = !hideHints && state.circleVocab;
     const stemWordSet = getStemWordSet(q.stem);
 
@@ -648,13 +797,36 @@
     for (const e of keyEntries) {
       if (!e.isMulti && !singleKeyMap.has(e.lower)) singleKeyMap.set(e.lower, e);
     }
-    const circleOpts = { circleVocab: useCircleVocab, multiEntries, singleKeyMap };
+
+    const paraLocateEntries = (enh.locateKeywords || []).map((kw) => {
+      const phrase = kw.textEn || kw.en;
+      return {
+        phrase,
+        lower: phrase.toLowerCase(),
+        zh: kw.zh,
+        shortZh: kw.zh.split(/[（(]/)[0].trim(),
+        tip: kw.tip || "",
+      };
+    });
+    const stemLocateEntries = (enh.locateKeywords || []).map((kw) => ({
+      phrase: kw.en,
+      lower: kw.en.toLowerCase(),
+      zh: kw.zh,
+      shortZh: kw.zh.split(/[（(]/)[0].trim(),
+      tip: kw.tip || "",
+    }));
+
+    const basePassageOpts = {
+      circleVocab: useCircleVocab,
+      multiEntries,
+      singleKeyMap,
+      tapWords: hideHints ? false : "quiet",
+    };
 
     bodyEl.className = "passage-body" + (hideHints ? " blind-mode" : state.knifeOn ? " knife-on" : "");
 
-    const activeParaId = hideHints || !paraLocated ? null : q.locatePara;
-    const showLocateHighlight = isGuided || (isBlind && isBlindSubmitted) || (isSim && (Boolean(rec) || state.simRevealLocate));
-    const activeLocPhrase = showLocateHighlight ? q.locatePhrase : null;
+    const activeParaId = hideHints || !paraLocated || !simShowParaLoc ? null : q.locatePara;
+    const activeLocPhrase = activeParaId ? q.locatePhrase : null;
 
     const locateFeedbackHtml =
       isSim && state.locateChallenge && state.locateFeedback
@@ -667,23 +839,27 @@
         .map((para, idx) => {
           if (state.focusOnlyPara && !hideHints && para.id !== q.locatePara) return "";
           const focused = para.id === activeParaId;
-          const dimmed = isSim && activeParaId && !focused;
           const clickable = isSim && state.locateChallenge && !paraLocated;
+          const showMarksForPara = !hideHints && (showGlobalMarks || (focused && simShowParaDecomp) || (state.knifeOn && (!isSim || simShowParaDecomp)));
+          const paraKnifeOn = !hideHints && (state.knifeOn || (isSim && focused && simShowParaDecomp));
+          const paraOpts = focused
+            ? { ...basePassageOpts, locateEntries: paraLocateEntries, showLocateInlineZh: true }
+            : basePassageOpts;
           const htmlText = renderMarkedText(
             para.text,
             para.marks,
             focused ? activeLocPhrase : null,
-            showMarks,
+            showMarksForPara,
             useUnknownMask,
             stemWordSet,
-            circleOpts
+            paraOpts
           );
           const focusBadge =
             focused && !hideHints
-              ? `<span class="para-focus-badge">📍 第 ${q.num} 题对应段落</span>`
+              ? `<span class="para-focus-badge">📍 第 ${q.num} 题定位处</span>`
               : "";
           return `
-            <div class="para-block ${focused ? "para-focused" : ""} ${dimmed ? "para-dimmed" : ""} ${clickable ? "para-clickable" : ""}" id="para-${para.id}" data-paraid="${para.id}" data-paraidx="${idx}">
+            <div class="para-block ${focused ? "para-focused" : ""} ${paraKnifeOn ? "para-knife-on" : ""} ${clickable ? "para-clickable" : ""}" id="para-${para.id}" data-paraid="${para.id}" data-paraidx="${idx}">
               <span class="para-num">P${idx + 1}</span>${focusBadge}<span>${htmlText}</span>
               ${state.showTrans ? `<div class="para-trans">${escHtml(para.zh)}</div>` : ""}
             </div>
@@ -691,19 +867,24 @@
         })
         .join("");
 
-    // 统计并提示本篇画圈重点词
+    // 提示栏：默认保持简洁，仅开启画圈重点词时统计数量
     const circleHintBar = document.getElementById("circleHintBar");
     if (circleHintBar) {
-      if (!useCircleVocab) {
+      if (hideHints) {
         circleHintBar.classList.add("hidden");
-      } else {
+      } else if (useCircleVocab) {
         const circledEls = [...bodyEl.querySelectorAll(".vocab-circle")];
         const uniqueKeys = new Set(circledEls.map((el) => el.dataset.vword));
         const masteredCnt = [...uniqueKeys].filter((k) => state.masteredWords[k]).length;
         circleHintBar.classList.remove("hidden");
         circleHintBar.innerHTML = `
-          <span>⭕ 已为你圈出 <strong>${uniqueKeys.size}</strong> 个需要掌握的词/短语（橙圈=本篇考点，蓝圈=四级核心，<b>点击即可看中文</b>）</span>
+          <span>⭕ 已圈出 <strong>${uniqueKeys.size}</strong> 个重点词（红圈=本题定位词，橙圈=本篇考点，蓝圈=四级核心，<b>点击即可看中文</b>）</span>
           <span>已记住 <strong>${masteredCnt}/${uniqueKeys.size}</strong></span>
+        `;
+      } else {
+        circleHintBar.classList.remove("hidden");
+        circleHintBar.innerHTML = `
+          <span>💡 <b>完整原文模式</b>：不会一上来拆段/打码，按右侧步骤模拟真人逐步定位 · <b>点击文章、题干或选项中任意英文词即可查中文与读音</b></span>
         `;
       }
     }
@@ -713,14 +894,15 @@
       const targetIdx = p.paragraphs.findIndex((x) => x.id === q.locatePara);
       bodyEl.querySelectorAll(".para-block").forEach((block) => {
         block.addEventListener("click", (e) => {
-          if (e.target.closest(".unk-word") || e.target.closest(".vocab-circle")) return;
+          if (e.target.closest(".unk-word, .vocab-circle, .locate-circle")) return;
           const clickedId = block.dataset.paraid;
           const clickedIdx = Number(block.dataset.paraidx);
           if (clickedId === q.locatePara) {
             state.foundParaForQ[qKey] = true;
+            if (state.simStep < 2) state.simStep = 2;
             state.locateFeedback = {
               type: "ok",
-              text: `🎯 定位成功！第 ${q.num} 题就在 P${clickedIdx + 1} 段，现在用你认识的初中词做这题吧！`,
+              text: `🎯 定位成功！第 ${q.num} 题就在 P${clickedIdx + 1} 段，已为你红圈标出定位词！`,
             };
           } else if (clickedIdx < targetIdx) {
             state.locateFeedback = {
@@ -738,17 +920,29 @@
       });
     }
 
-    // 点击生词偷看原词
+    // 点击生词偷看原词；若已偷看再点则弹出中文释义
     bodyEl.querySelectorAll(".unk-word").forEach((el) => {
       el.addEventListener("click", (e) => {
         e.stopPropagation();
         const w = el.dataset.word;
+        if (state.peekedWords[w]) {
+          const hit = lookupAnyWord(w);
+          if (hit) {
+            el.dataset.vword = hit.key;
+            el.dataset.vdisplay = el.textContent;
+            el.dataset.vzh = hit.zh;
+            el.dataset.vtip = hit.tip || "";
+            el.dataset.vkind = hit.kind;
+            openWordPopover(el);
+            return;
+          }
+        }
         state.peekedWords[w] = !state.peekedWords[w];
         el.classList.toggle("peeked", state.peekedWords[w]);
       });
     });
 
-    // 点击画圈重点词弹出中文释义
+    // 点击任意可查词 / 定位词弹出中文释义
     bindCircleWordClicks(bodyEl);
 
     // Passage Vocab：仅在全部解析模式、本篇全部做完、或手动解锁后显示，避免一上来把词汇直接发出来
@@ -797,21 +991,69 @@
 
     qNav.querySelectorAll(".q-pill").forEach((btn) => {
       btn.addEventListener("click", () => {
+        clearSimDemoTimers();
         state.qIndex = Number(btn.dataset.qi);
         state.openStep = 1;
+        state.simStep = 1;
         state.simRevealLocate = false;
         state.simRevealHow = false;
         state.locateFeedback = null;
         state.revealAllOptions = false;
+        closeWordPopover();
         renderPractice();
         resetQuestionPaneScroll();
-        if (state.mode === "sim" && !state.locateChallenge) scrollToQuestionPara(getCurrentPassage().questions[state.qIndex]);
       });
     });
 
     // Question Card
     const qCard = document.getElementById("qCard");
-    const showVerdicts = !hideHints && (Boolean(rec) || state.revealAllOptions);
+    const effectiveSimStep = rec ? Math.max(state.simStep, 4) : state.simStep;
+    const showVerdicts = !hideHints && (Boolean(rec) || state.revealAllOptions || (isSim && effectiveSimStep >= 4));
+    const showStemLocate = !hideHints && (!isSim || effectiveSimStep >= 1);
+
+    const stemOpts = {
+      circleVocab: useCircleVocab,
+      multiEntries,
+      singleKeyMap,
+      locateEntries: showStemLocate ? stemLocateEntries : [],
+      tapWords: hideHints ? false : "all",
+    };
+
+    const optOpts = {
+      circleVocab: useCircleVocab,
+      multiEntries,
+      singleKeyMap,
+      locateEntries: showStemLocate ? stemLocateEntries : [],
+      tapWords: hideHints ? false : "content",
+    };
+
+    // 定位词中英对照芯片条
+    let locateKwBarHtml = "";
+    if (showStemLocate && enh.locateKeywords && enh.locateKeywords.length) {
+      const chipsHtml = enh.locateKeywords
+        .map((kw, ki) => {
+          const hasDiffOrigin = kw.textEn && kw.textEn.toLowerCase() !== kw.en.toLowerCase();
+          const showOriginHint = hasDiffOrigin && (!isSim || effectiveSimStep >= 2);
+          return `
+            <div class="lkw-chip" data-lkw-idx="${ki}" title="${escHtml(kw.tip || "点击回原文定位此词")}">
+              <span class="lkw-en">${escHtml(kw.en)}</span>
+              <span class="lkw-eq">＝</span>
+              <span class="lkw-zh">${escHtml(kw.zh)}</span>
+              ${showOriginHint ? `<span class="lkw-origin">→ 原文: ${escHtml(kw.textEn)}</span>` : ""}
+              <button type="button" class="lkw-speak-btn" data-speak="${escHtml(kw.en)}" title="朗读定位词">🔊</button>
+            </div>
+          `;
+        })
+        .join("");
+      locateKwBarHtml = `
+        <div class="locate-kw-bar">
+          <div class="lkw-head">
+            <span class="lkw-label">🎯 本题定位词（点击芯片直达原文位置）</span>
+          </div>
+          <div class="lkw-chips">${chipsHtml}</div>
+        </div>
+      `;
+    }
 
     let scaffoldHtml = "";
     if (isGuided) {
@@ -845,40 +1087,77 @@
         </div>
       `;
     } else if (isSim) {
-      const showLoc = Boolean(rec) || state.simRevealLocate;
-      const showHow = Boolean(rec) || state.simRevealHow;
+      const stepLabels = [
+        { s: 0, label: "0 原始卷面" },
+        { s: 1, label: "1 圈定位词" },
+        { s: 2, label: "2 原文定位" },
+        { s: 3, label: "3 拆关键句" },
+        { s: 4, label: "4 比对答案" },
+      ];
+      const stepperHtml = stepLabels
+        .map(
+          (item) =>
+            `<button type="button" class="sim-step-dot ${effectiveSimStep === item.s ? "active" : effectiveSimStep > item.s ? "done" : ""}" data-simstep="${item.s}">${item.label}</button>`
+        )
+        .join("");
+
+      const nextBtnTextMap = {
+        0: "👉 第1步：先在题干圈出定位词",
+        1: "👉 第2步：带着定位词，回原文扫出位置",
+        2: "👉 第3步：只拆这1句（砍废话·看对象逻辑）",
+        3: "👉 第4步：比对选项排错，核对答案",
+      };
+      const nextBtnHtml =
+        effectiveSimStep < 4
+          ? `<button type="button" class="sim-next-btn" id="simNextStepBtn">${nextBtnTextMap[effectiveSimStep]}</button>`
+          : state.qIndex < p.questions.length - 1
+          ? `<button type="button" class="sim-next-btn is-done" id="simGoNextQBtn">✅ 下一题（恢复干净原文） →</button>`
+          : "";
+
+      let stepNoteHtml = "";
+      if (effectiveSimStep === 0) {
+        stepNoteHtml = `<div class="sim-hint-box">📄 <strong>原始卷面：</strong>左侧是完整真题原文，先自己通读题干与选项（点击任意单词可查中文）。</div>`;
+      } else if (effectiveSimStep === 1) {
+        stepNoteHtml = `<div class="sim-hint-box"><strong>① 先看题干圈线索：</strong>${q.steps.step1}<div class="sim-sub-tip">此时左侧原文保持干净不剧透，带着上面红圈定位词去原文扫读吧！</div></div>`;
+      } else if (effectiveSimStep === 2) {
+        stepNoteHtml = `<div class="sim-hint-box"><strong>② 回完整原文精准定位：</strong>${q.steps.step2}</div>`;
+      } else if (effectiveSimStep >= 3) {
+        stepNoteHtml = `<div class="sim-hint-box"><strong>③ 只拆这1句（不动其他段）：</strong>${q.steps.step3}</div>`;
+      }
+
       scaffoldHtml = `
-        <div class="sim-demo-bar">
-          <button type="button" class="sim-play-btn" id="simPlayBtn">▶ 播放真人做题思路</button>
-          <button type="button" class="sim-hint-btn ${state.simRevealLocate ? "active" : ""}" id="simLocBtn">
-            📍 ${showLoc ? "已定位关键句" : "1. 怎么扫出这句？"}
-          </button>
-          <button type="button" class="sim-hint-btn ${state.simRevealHow ? "active" : ""}" id="simHowBtn">
-            ✂️ ${showHow ? "已亮出初中核心词" : "2. 生词太多怎么硬解？"}
-          </button>
+        <div class="sim-stepper" role="group" aria-label="真人做题步骤">${stepperHtml}</div>
+        <div class="sim-action-row">
+          ${nextBtnHtml}
+          <button type="button" class="sim-play-btn" id="simPlayBtn">▶ 自动演示</button>
         </div>
-        ${showLoc ? `<div class="sim-hint-box"><strong>① 真人定位：</strong>${q.steps.step1} ${q.steps.step2}</div>` : ""}
-        ${showHow ? `<div class="sim-hint-box"><strong>② 低词汇量只看初中词：</strong>${q.steps.step3}</div>` : ""}
+        ${stepNoteHtml}
       `;
     }
 
     const optsHtml = ["A", "B", "C", "D"]
       .map((letter) => {
         const opt = q.options[letter];
+        const isSelected = rec?.choice === letter;
         let cls = "opt-card";
         if (hideHints) {
-          if (rec?.choice === letter) cls += " selected";
+          if (isSelected) cls += " selected";
         } else if (showVerdicts) {
           if (letter === q.answer) cls += " correct";
-          else if (rec?.choice === letter) cls += " wrong";
+          else if (isSelected) cls += " wrong";
+        } else if (isSelected) {
+          cls += " selected";
         }
         const isRight = letter === q.answer;
+        const optZhText = enh.optionsZh && enh.optionsZh[letter] ? enh.optionsZh[letter] : "";
         return `
           <div class="${cls}" data-opt="${letter}">
             <div class="opt-top">
               <span class="opt-letter">${letter}</span>
-              <span>${escWithMask(opt.text, false, null, circleOpts)}</span>
+              <span class="opt-en">${escWithMask(opt.text, false, null, optOpts)}</span>
+              <button type="button" class="opt-pick-btn ${isSelected ? "is-picked" : ""}" data-opt="${letter}">${isSelected ? "✓ 已选" : "选 " + letter}</button>
             </div>
+            ${!hideHints && state.showQTrans && optZhText ? `<div class="opt-zh">${escHtml(optZhText)}</div>` : ""}
             ${
               showVerdicts
                 ? `<div class="opt-verdict">
@@ -922,23 +1201,30 @@
 
     const qTagLabel = hideHints
       ? `第 ${q.num} 题（盲刷中）`
+      : isSim && !rec && effectiveSimStep < 2
+      ? `第 ${q.num} 题 · 先看题干圈定位词`
       : isSim && !rec
-      ? `第 ${q.num} 题 · 对应左侧 ${q.locatePara.toUpperCase()} 段（先自己做）`
+      ? `第 ${q.num} 题 · 原文 ${q.locatePara.toUpperCase()} 段`
       : escHtml(q.typeTag);
 
     qCard.innerHTML = `
       <div class="q-meta-row">
         <span class="q-type-tag">${qTagLabel}</span>
-        <span style="font-size:12px; color:var(--ink-3);">第 ${state.qIndex + 1} / ${p.questions.length} 题</span>
+        <div class="q-meta-right">
+          ${!hideHints ? `<button type="button" class="btn-tiny q-trans-pill ${state.showQTrans ? "active" : ""}" id="qCardTransBtn">🈺 译文：${state.showQTrans ? "开" : "关"}</button>` : ""}
+          <span style="font-size:12px; color:var(--ink-3);">第 ${state.qIndex + 1} / ${p.questions.length} 题</span>
+        </div>
       </div>
-      <h3 class="q-stem">${q.num}. ${escHtml(q.stem)}</h3>
-      ${hideHints || (isSim && !rec) ? "" : `<p class="stem-cn">${escHtml(q.stemCn)}</p>`}
+      <h3 class="q-stem">${q.num}. ${escWithMask(q.stem, false, null, stemOpts)}</h3>
+      ${!hideHints && state.showQTrans ? `<p class="stem-cn">译：${escHtml(q.stemCn)}</p>` : ""}
+      ${locateKwBarHtml}
       ${scaffoldHtml}
+      ${!hideHints ? `<div class="opt-hint-line">💡 点击任意英文单词可查中文释义与发音 · 点击字母 / 中文译文 / 右侧按钮选答案</div>` : ""}
       <div class="options-list">${optsHtml}</div>
       <div class="q-footer">
         <div style="display:flex; gap:8px;">
           <button type="button" class="btn-ghost btn-sm" id="prevQBtn" ${state.qIndex === 0 ? "disabled" : ""}>← 上一题</button>
-          <button type="button" class="btn-ghost btn-sm" id="nextQBtn" ${state.qIndex === p.questions.length - 1 ? "disabled" : ""}>下一题（跳下一段） →</button>
+          <button type="button" class="btn-ghost btn-sm" id="nextQBtn" ${state.qIndex === p.questions.length - 1 ? "disabled" : ""}>下一题 →</button>
         </div>
         ${
           !hideHints && !showVerdicts
@@ -951,6 +1237,68 @@
 
     // Bind QCard events
     bindCircleWordClicks(qCard);
+
+    document.getElementById("qCardTransBtn")?.addEventListener("click", () => {
+      state.showQTrans = !state.showQTrans;
+      renderPractice();
+    });
+
+    qCard.querySelectorAll(".lkw-speak-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        speakWord(btn.dataset.speak);
+      });
+    });
+
+    qCard.querySelectorAll(".lkw-chip").forEach((chip) => {
+      chip.addEventListener("click", (e) => {
+        if (e.target.closest(".lkw-speak-btn")) return;
+        if (isSim && state.simStep < 2) {
+          state.simStep = 2;
+          state.foundParaForQ[qKey] = true;
+          state.locateFeedback = null;
+          renderPractice();
+        }
+        scrollToQuestionPara(q);
+        pulseLocateCircles();
+      });
+    });
+
+    qCard.querySelectorAll(".sim-step-dot").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        clearSimDemoTimers();
+        const s = Number(btn.dataset.simstep);
+        state.simStep = s;
+        if (s >= 2) {
+          state.foundParaForQ[qKey] = true;
+          state.locateFeedback = null;
+        }
+        renderPractice();
+        if (s === 2) {
+          scrollToQuestionPara(q);
+          pulseLocateCircles();
+        }
+      });
+    });
+
+    document.getElementById("simNextStepBtn")?.addEventListener("click", () => {
+      clearSimDemoTimers();
+      const nextS = Math.min(4, effectiveSimStep + 1);
+      state.simStep = nextS;
+      if (nextS >= 2) {
+        state.foundParaForQ[qKey] = true;
+        state.locateFeedback = null;
+      }
+      renderPractice();
+      if (nextS === 2) {
+        scrollToQuestionPara(q);
+        pulseLocateCircles();
+      }
+    });
+
+    document.getElementById("simGoNextQBtn")?.addEventListener("click", () => {
+      stepQuestion(1);
+    });
 
     qCard.querySelectorAll(".unk-word").forEach((el) => {
       el.addEventListener("click", (e) => {
@@ -970,85 +1318,55 @@
     });
 
     document.getElementById("simPlayBtn")?.addEventListener("click", () => {
-      state.foundParaForQ[qKey] = true;
-      state.locateFeedback = null;
-      state.simRevealLocate = true;
-      state.simRevealHow = false;
+      clearSimDemoTimers();
+      state.simStep = 1;
       renderPractice();
-      scrollToQuestionPara(q);
-      setTimeout(() => {
+      const t1 = setTimeout(() => {
         if (state.mode !== "sim") return;
-        state.simRevealHow = true;
-        state.knifeOn = true;
-        renderPractice();
-      }, 900);
-    });
-
-    document.getElementById("simLocBtn")?.addEventListener("click", () => {
-      state.simRevealLocate = !state.simRevealLocate;
-      if (state.simRevealLocate) {
+        state.simStep = 2;
         state.foundParaForQ[qKey] = true;
         state.locateFeedback = null;
-      }
-      renderPractice();
-      if (state.simRevealLocate) scrollToQuestionPara(q);
-    });
-
-    document.getElementById("simHowBtn")?.addEventListener("click", () => {
-      state.simRevealHow = !state.simRevealHow;
-      if (state.simRevealHow) state.knifeOn = true;
-      renderPractice();
+        renderPractice();
+        scrollToQuestionPara(q);
+        pulseLocateCircles();
+      }, 950);
+      const t2 = setTimeout(() => {
+        if (state.mode !== "sim") return;
+        state.simStep = 3;
+        renderPractice();
+      }, 2150);
+      state.simDemoTimers.push(t1, t2);
     });
 
     const jumpBtn = document.getElementById("jumpLocateBtn");
     if (jumpBtn) {
-      jumpBtn.addEventListener("click", () => scrollToQuestionPara(q));
+      jumpBtn.addEventListener("click", () => {
+        scrollToQuestionPara(q);
+        pulseLocateCircles();
+      });
     }
 
     qCard.querySelectorAll(".opt-card").forEach((card) => {
       card.addEventListener("click", (e) => {
-        if (e.target.closest(".vocab-circle")) return;
+        if (!e.target.closest(".opt-pick-btn") && e.target.closest(".vocab-circle, .locate-circle, .word-tap, .word-quiet")) return;
         const choice = card.dataset.opt;
         state.answers[`${p.id}_${q.num}`] = {
           choice,
           correct: choice === q.answer,
         };
+        if (isSim && state.simStep < 4) state.simStep = 4;
         saveAnswers();
         updateGlobalStats();
         renderPractice();
       });
     });
 
-    document.getElementById("prevQBtn")?.addEventListener("click", () => {
-      if (state.qIndex > 0) {
-        state.qIndex--;
-        state.openStep = 1;
-        state.simRevealLocate = false;
-        state.simRevealHow = false;
-        state.locateFeedback = null;
-        state.revealAllOptions = false;
-        renderPractice();
-        resetQuestionPaneScroll();
-        if (state.mode === "sim" && !state.locateChallenge) scrollToQuestionPara(getCurrentPassage().questions[state.qIndex]);
-      }
-    });
-
-    document.getElementById("nextQBtn")?.addEventListener("click", () => {
-      if (state.qIndex < p.questions.length - 1) {
-        state.qIndex++;
-        state.openStep = 1;
-        state.simRevealLocate = false;
-        state.simRevealHow = false;
-        state.locateFeedback = null;
-        state.revealAllOptions = false;
-        renderPractice();
-        resetQuestionPaneScroll();
-        if (state.mode === "sim" && !state.locateChallenge) scrollToQuestionPara(getCurrentPassage().questions[state.qIndex]);
-      }
-    });
+    document.getElementById("prevQBtn")?.addEventListener("click", () => stepQuestion(-1));
+    document.getElementById("nextQBtn")?.addEventListener("click", () => stepQuestion(1));
 
     document.getElementById("revealVerdictBtn")?.addEventListener("click", () => {
       state.revealAllOptions = true;
+      if (isSim && state.simStep < 4) state.simStep = 4;
       renderPractice();
     });
 
@@ -1284,17 +1602,25 @@
     const vkind = targetEl.dataset.vkind || "core";
     const mastered = Boolean(state.masteredWords[vword]);
 
+    const badgeMap = {
+      locate: { cls: "locate", text: "🎯 本题定位词" },
+      key: { cls: "key", text: "📌 本篇考点" },
+      core: { cls: "core", text: "⭕ 四级必背" },
+      basic: { cls: "basic", text: "📖 单词释义" },
+    };
+    const badgeInfo = badgeMap[vkind] || badgeMap.core;
+
     pop.innerHTML = `
       <div class="wp-head">
         <span class="wp-word">${escHtml(vdisplay)}</span>
-        <span class="wp-badge ${vkind === "key" ? "key" : "core"}">${vkind === "key" ? "📌 本篇考点" : "⭕ 四级必背"}</span>
+        <span class="wp-badge ${badgeInfo.cls}">${badgeInfo.text}</span>
       </div>
       <p class="wp-zh">${escHtml(vzh)}</p>
       ${vtip ? `<p class="wp-tip">${escHtml(vtip)}</p>` : ""}
       <div class="wp-actions">
         <div style="display:flex; gap:6px;">
           <button type="button" class="btn-tiny" id="wpSpeakBtn">🔊 读音</button>
-          <button type="button" class="btn-tiny" id="wpMasterBtn">${mastered ? "↩️ 取消已记" : "✅ 我记住了"}</button>
+          ${vkind === "key" || vkind === "core" ? `<button type="button" class="btn-tiny" id="wpMasterBtn">${mastered ? "↩️ 取消已记" : "✅ 我记住了"}</button>` : ""}
         </div>
         <button type="button" class="btn-tiny" id="wpCloseBtn">关闭</button>
       </div>
@@ -1335,7 +1661,7 @@
 
   function bindCircleWordClicks(container) {
     if (!container) return;
-    container.querySelectorAll(".vocab-circle").forEach((el) => {
+    container.querySelectorAll(".locate-circle, .vocab-circle, .word-tap, .word-quiet").forEach((el) => {
       el.addEventListener("click", (e) => {
         e.stopPropagation();
         openWordPopover(el);
@@ -1376,11 +1702,13 @@
   }
 
   function stepQuestion(delta) {
+    clearSimDemoTimers();
     const p = getCurrentPassage();
     const next = state.qIndex + delta;
     if (next < 0 || next >= p.questions.length) return;
     state.qIndex = next;
     state.openStep = 1;
+    state.simStep = 1;
     state.simRevealLocate = false;
     state.simRevealHow = false;
     state.locateFeedback = null;
@@ -1388,9 +1716,6 @@
     closeWordPopover();
     renderPractice();
     resetQuestionPaneScroll();
-    if (state.mode === "sim" && !state.locateChallenge) {
-      scrollToQuestionPara(p.questions[state.qIndex]);
-    }
   }
 
   // Bind global controls
@@ -1478,6 +1803,7 @@
     });
 
     document.getElementById("passageSelect")?.addEventListener("change", (e) => {
+      clearSimDemoTimers();
       if (e.target.value === "__special__") {
         state.specialView = true;
       } else {
@@ -1485,24 +1811,24 @@
         state.passageId = e.target.value;
         state.qIndex = 0;
         state.openStep = 1;
+        state.simStep = 1;
         state.simRevealLocate = false;
         state.simRevealHow = false;
         state.locateFeedback = null;
         state.revealAllOptions = false;
       }
       renderPractice();
-      if (!state.specialView && state.mode === "sim" && !state.locateChallenge) {
-        scrollToQuestionPara(getCurrentPassage().questions[0]);
-      }
     });
 
     document.getElementById("prevPassageBtn")?.addEventListener("click", () => {
+      clearSimDemoTimers();
       const list = getFilteredPassages();
       const idx = list.findIndex((p) => p.id === state.passageId);
       if (idx > 0) {
         state.specialView = false;
         state.passageId = list[idx - 1].id;
         state.qIndex = 0;
+        state.simStep = 1;
         state.simRevealLocate = false;
         state.simRevealHow = false;
         state.locateFeedback = null;
@@ -1511,12 +1837,14 @@
     });
 
     document.getElementById("nextPassageBtn")?.addEventListener("click", () => {
+      clearSimDemoTimers();
       const list = getFilteredPassages();
       const idx = list.findIndex((p) => p.id === state.passageId);
       if (idx >= 0 && idx < list.length - 1) {
         state.specialView = false;
         state.passageId = list[idx + 1].id;
         state.qIndex = 0;
+        state.simStep = 1;
         state.simRevealLocate = false;
         state.simRevealHow = false;
         state.locateFeedback = null;
@@ -1541,7 +1869,9 @@
 
     document.querySelectorAll(".mode-btn[data-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        clearSimDemoTimers();
         state.mode = btn.dataset.mode;
+        if (state.mode === "sim") state.simStep = 1;
         if (state.mode === "blind" && !state.timerRunning) {
           state.timerSec = 0;
           document.getElementById("timerDisplay").textContent = "00:00";
@@ -1549,6 +1879,11 @@
         }
         renderPractice();
       });
+    });
+
+    document.getElementById("qTransToggle")?.addEventListener("change", (e) => {
+      state.showQTrans = e.target.checked;
+      renderPractice();
     });
 
     document.getElementById("circleVocabToggle")?.addEventListener("change", (e) => {
@@ -1635,7 +1970,7 @@
       document.addEventListener("click", (e) => {
         const pop = document.getElementById("wordPopover");
         if (!pop || pop.classList.contains("hidden")) return;
-        if (pop.contains(e.target) || e.target.closest?.(".vocab-circle")) return;
+        if (pop.contains(e.target) || e.target.closest?.(".vocab-circle, .locate-circle, .word-tap, .word-quiet, .unk-word")) return;
         closeWordPopover();
       });
       document.addEventListener("keydown", (e) => {

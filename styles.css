@@ -2066,3 +2066,392 @@ body.dark-mode .btn-ghost {
     bottom: calc(64px + env(safe-area-inset-bottom)) !important;
   }
 }
+
+
+/* =========================================================
+   定位词红圈 + 定位词中文条 + 步进器 + 题干选项译文与全词点查
+   ========================================================= */
+.lg-locate-circle {
+  background: #ffe4e6;
+  color: #be123c;
+  border: 1.5px solid #e11d48;
+}
+
+.locate-circle {
+  display: inline;
+  padding: 1px 7px;
+  margin: 0 2px;
+  border-radius: 999px;
+  border: 2px solid #e11d48;
+  background: rgba(255, 228, 230, 0.92);
+  color: #881337;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.locate-circle:hover {
+  background: #fecdd3;
+  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.18);
+}
+
+@keyframes locatePulse {
+  0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.55); transform: scale(1); }
+  50% { box-shadow: 0 0 0 7px rgba(225, 29, 72, 0); transform: scale(1.03); }
+  100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); transform: scale(1); }
+}
+
+.locate-circle.locate-pulse {
+  animation: locatePulse 0.9s ease 2;
+}
+
+.loc-zh-badge {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #e11d48;
+  color: #fff;
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  vertical-align: 1px;
+}
+
+.locate-kw-bar {
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+}
+
+.lkw-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.lkw-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #be123c;
+}
+
+.lkw-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.lkw-chip {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1.5px solid #fda4af;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.lkw-chip:hover {
+  border-color: #e11d48;
+  box-shadow: 0 2px 8px rgba(225, 29, 72, 0.12);
+}
+
+.lkw-en {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  color: #9f1239;
+}
+
+.lkw-eq {
+  color: var(--ink-3);
+  font-weight: 700;
+}
+
+.lkw-zh {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.lkw-origin {
+  font-size: 11.5px;
+  color: #b45309;
+  background: #fef3c7;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.lkw-speak-btn {
+  border: none;
+  background: transparent;
+  padding: 0 2px;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+}
+
+/* 5步真人步进器 */
+.sim-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 10px 0 8px;
+}
+
+.sim-step-dot {
+  border: 1px solid var(--border-strong);
+  background: var(--surface-soft);
+  color: var(--ink-2);
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.sim-step-dot.done {
+  background: var(--match-soft);
+  border-color: #6ee7b7;
+  color: #065f46;
+}
+
+.sim-step-dot.active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #fff;
+}
+
+.sim-action-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.sim-next-btn {
+  flex: 1;
+  min-width: 210px;
+  border: none;
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  color: #fff;
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.sim-next-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.24);
+}
+
+.sim-next-btn.is-done {
+  background: linear-gradient(135deg, #059669, #10b981);
+}
+
+.sim-sub-tip {
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+/* 局部段落废话淡化（不动其他段） */
+.para-block.para-knife-on .seg-noise {
+  opacity: 0.3;
+  text-decoration: line-through;
+  text-decoration-color: #a8a29e;
+  transition: opacity 0.2s ease;
+}
+.para-block.para-knife-on .seg-noise:hover {
+  opacity: 0.88;
+  text-decoration: none;
+}
+
+/* 题干与选项中的可查词 + 原文静默可查词 */
+.word-tap {
+  cursor: pointer;
+  border-bottom: 1px dotted rgba(100, 116, 139, 0.48);
+  border-radius: 3px;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.word-tap:hover {
+  background: rgba(59, 130, 246, 0.12);
+  border-bottom-color: var(--primary);
+}
+
+.word-quiet {
+  cursor: pointer;
+  border-radius: 3px;
+  transition: background 0.12s ease;
+}
+
+.word-quiet:hover {
+  background: rgba(59, 130, 246, 0.11);
+}
+
+/* 题卡内译文开关 & 选项译文 & 选答案按钮 */
+.q-meta-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.q-trans-pill.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: #93c5fd;
+  font-weight: 700;
+}
+
+.opt-hint-line {
+  font-size: 11.5px;
+  color: var(--ink-3);
+  margin: 2px 0 8px;
+}
+
+.opt-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.opt-en {
+  flex: 1;
+}
+
+.opt-pick-btn {
+  flex-shrink: 0;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-soft);
+  color: var(--ink-2);
+  border-radius: 7px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 1px;
+  transition: all 0.14s ease;
+}
+
+.opt-pick-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.opt-pick-btn.is-picked {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.opt-zh {
+  margin: 5px 0 0 34px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.wp-badge.locate {
+  background: #ffe4e6;
+  color: #be123c;
+}
+
+.wp-badge.basic {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+/* 夜间模式适配 */
+body.dark-mode .locate-circle {
+  border-color: #fb7185;
+  background: rgba(244, 63, 94, 0.24);
+  color: #ffe4e6;
+}
+
+body.dark-mode .locate-circle:hover {
+  background: rgba(244, 63, 94, 0.36);
+}
+
+body.dark-mode .loc-zh-badge {
+  background: #e11d48;
+  color: #fff;
+}
+
+body.dark-mode .locate-kw-bar {
+  background: rgba(244, 63, 94, 0.12);
+  border-color: rgba(251, 113, 133, 0.35);
+}
+
+body.dark-mode .lkw-label {
+  color: #fda4af;
+}
+
+body.dark-mode .lkw-chip {
+  background: #1f242d;
+  border-color: rgba(251, 113, 133, 0.45);
+}
+
+body.dark-mode .lkw-en {
+  color: #fda4af;
+}
+
+body.dark-mode .lkw-origin {
+  background: rgba(217, 119, 6, 0.22);
+  color: #fde68a;
+}
+
+body.dark-mode .sim-step-dot.done {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+}
+
+body.dark-mode .opt-pick-btn {
+  background: #22262e;
+  color: var(--ink-2);
+  border-color: var(--border-strong);
+}
+
+body.dark-mode .opt-pick-btn.is-picked {
+  background: #3b82f6;
+  border-color: #3b82f6;
+  color: #fff;
+}
+
+body.dark-mode .wp-badge.locate {
+  background: rgba(244, 63, 94, 0.24);
+  color: #fda4af;
+}
+
+body.dark-mode .wp-badge.basic {
+  background: #2a2f3a;
+  color: #cbd5e1;
+}
+
+@media (max-width: 860px) {
+  .opt-zh {
+    margin-left: 30px;
+    font-size: 12.5px;
+  }
+  .sim-next-btn {
+    min-width: 100%;
+  }
+}

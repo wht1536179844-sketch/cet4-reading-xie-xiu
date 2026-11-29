@@ -180,19 +180,24 @@
 
         <div class="mode-controls">
           <div class="mode-switch" title="切换做题模式">
-            <button class="mode-btn active" data-mode="sim" type="button">🧠 真人模拟</button>
+            <button class="mode-btn active" data-mode="sim" type="button">🧠 真人步进</button>
             <button class="mode-btn" data-mode="blind" type="button">⏱️ 盲刷</button>
             <button class="mode-btn" data-mode="guided" type="button">🎓 全解析</button>
           </div>
           <button class="btn-ghost btn-sm mobile-tools-btn" id="mobileToolsToggleBtn" type="button">⚙️ 开关</button>
           <div class="extra-toggles" id="extraTogglesWrap">
+            <label class="knife-toggle" id="qTransToggleWrap" title="默认显示题干与四个选项的整句中文翻译，可随时关闭自测">
+              <input type="checkbox" id="qTransToggle" checked />
+              <span class="knife-slider"></span>
+              <span class="knife-label">🈺 题干/选项译文</span>
+            </label>
             <label class="knife-toggle" id="circleVocabWrap" title="把文章和选项里需要掌握的四级核心词与考点替换词画圈标出，点击就能看中文释义">
-              <input type="checkbox" id="circleVocabToggle" checked />
+              <input type="checkbox" id="circleVocabToggle" />
               <span class="knife-slider"></span>
               <span class="knife-label">⭕ 画圈重点词</span>
             </label>
             <label class="knife-toggle" id="unkMaskToggleWrap" title="把偏门生词模糊打码，只留初中词和画圈重点词，点击模糊词可偷看">
-              <input type="checkbox" id="unkMaskToggle" checked />
+              <input type="checkbox" id="unkMaskToggle" />
               <span class="knife-slider"></span>
               <span class="knife-label">😵 生词打码</span>
             </label>
@@ -238,12 +243,13 @@
             </div>
             <div class="passage-head-actions">
               <button class="btn-ghost btn-sm" id="focusOnlyBtn" type="button" title="只看当前题对应段落，免去上下翻找">🎯 只看本段</button>
-              <button class="btn-ghost btn-sm" id="toggleAllTransBtn" type="button">译文</button>
+              <button class="btn-ghost btn-sm" id="toggleAllTransBtn" type="button">📖 原文译文</button>
               <button class="btn-ghost btn-sm" id="toggleLegendBtn" type="button">图例</button>
             </div>
           </div>
 
           <div class="legend-bar hidden" id="legendBar">
+            <span class="lg-item lg-locate-circle">🎯 红圈：本题定位词（带中文）</span>
             <span class="lg-item lg-circle-key">⭕ 橙圈：本篇考点词（点击看）</span>
             <span class="lg-item lg-circle-core">⭕ 蓝圈：四级必背词（点击看）</span>
             <span class="lg-item lg-target">定位与对象</span>
@@ -309,7 +315,9 @@
   <div id="wordPopover" class="word-popover hidden" role="dialog" aria-live="polite"></div>
 
   <script src="data.js"></script>
+  <script src="question_enhancements.js"></script>
   <script src="vocab_dict.js"></script>
+  <script src="full_dict.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
